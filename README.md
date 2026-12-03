@@ -2,8 +2,6 @@
 
 Next Round helps people preparing for several interviews decide what to practice next. It connects job requirements, interview feedback, and work samples in a private workspace.
 
-[Watch the demo](https://raw.githubusercontent.com/sasivarnan/next-round/main/public/demo/walkthrough.mp4)
-
 ## Run locally
 
 Use Node.js 22.12+ or 24, npm, and a current desktop Chromium browser.
@@ -79,6 +77,8 @@ python -m pip install playwright
 python -m playwright install chromium
 python scripts/browser-smoke.py
 ```
+
+[Walkthrough production workflow](video/README.md)
 
 ## Tools and privacy
 

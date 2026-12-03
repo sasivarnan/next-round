@@ -4,3 +4,5 @@ dist
 !public/demo/before.rl
 !public/demo/after.rl
 !public/demo/rescheduled.rl
+/public/demo/walkthrough.mp4
+/video/output/
