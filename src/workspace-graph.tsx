@@ -31,17 +31,17 @@ type Props = {
   graph: WorkspaceGraph; workspace: Workspace; selected: string; onSelect: (key: string) => void
   onOpen: (record: GraphNode) => void; onEvidence: (skill: string) => void; onDependencies: (skill: string) => void; onMerge: (skill: string) => void
 }
-const width = 176, height = 68
+const width = 176, height = 56
 const fitOptions = { padding: 0.18, maxZoom: 1 }
 
 function RecordNode({ data }: NodeProps<FlowNode>) {
   const kind = kindInfo[data.record.kind]
   const Icon = kind.icon
-  return <div className={'grid h-17 w-44 content-center rounded-xl border px-3 shadow-sm ' + (data.active ? 'border-blue-800 bg-blue-50 ring-2 ring-blue-800/20 dark:border-blue-400 dark:bg-stone-900 dark:ring-blue-400/20' : 'border-stone-300 bg-white dark:border-stone-600 dark:bg-stone-900')}>
+  return <div title={kind.label + ' · ' + data.record.title} className={'grid h-14 w-44 content-center rounded-xl border px-3 shadow-sm ' + (data.active ? 'border-blue-800 bg-blue-50 ring-2 ring-blue-800/20 dark:border-blue-400 dark:bg-stone-900 dark:ring-blue-400/20' : 'border-stone-300 bg-white dark:border-stone-600 dark:bg-stone-900')}>
     <Handle type="target" position={Position.Left} className="opacity-0" />
     <div className="flex items-center gap-2">
       <span className={'grid size-8 shrink-0 place-items-center rounded-lg ' + kind.style}><Icon size={15} aria-hidden="true" /></span>
-      <div className="min-w-0"><span className="block text-xs font-semibold text-stone-600 dark:text-stone-400">{kind.label}</span><span className="line-clamp-2 text-sm font-bold leading-tight text-stone-900 dark:text-stone-100">{data.record.title}</span></div>
+      <span className="line-clamp-2 min-w-0 text-sm font-bold leading-tight text-stone-900 dark:text-stone-100">{data.record.title}</span>
     </div>
     <Handle type="source" position={Position.Right} className="opacity-0" />
   </div>
@@ -161,7 +161,7 @@ export function WorkspaceMap({ graph, workspace, selected, onSelect, onOpen, onE
             <FitButton />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-stone-600 dark:text-stone-400" role="status">{scope === 'all' ? graph.nodes.length : visible.nodes.length + ' of ' + graph.nodes.length} records</span>
+            <span className="sr-only" role="status">{scope === 'all' ? graph.nodes.length : visible.nodes.length + ' of ' + graph.nodes.length} records</span>
             <div className="inline-flex rounded-lg bg-stone-100 p-1 dark:bg-stone-800" aria-label="Visible records" role="group">
               {(['focus', 'all'] as const).map(value => <Button key={value} aria-pressed={scope === value}
                 className={'min-h-11 rounded-md px-3 py-1.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-blue-800 dark:focus-visible:outline-blue-300 ' + (scope === value ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-stone-100' : 'text-stone-600 hover:bg-stone-200 dark:text-stone-300 dark:hover:bg-stone-700')}

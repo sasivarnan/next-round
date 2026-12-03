@@ -1,4 +1,5 @@
 import { Button } from '@ui-sdk/react/button'
+import { Check, ExternalLink } from 'lucide-react'
 import type { Snapshot } from './db'
 import { isActiveJob, safeUrl, type Task } from './model'
 import { card, muted, StatusPill, textAction } from './ui'
@@ -33,16 +34,16 @@ export function PrepProgress({ snapshot, nextTaskId, onEvidence }: {
       </ul>
     </section>}
     {shared && <section className={card + ' p-5 sm:p-6'} aria-labelledby="shared-sample">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 id="shared-sample" className="text-lg font-semibold">Shared work sample</h2>
-          <p className={'mt-1 ' + muted}>{shared.sample.title} · {shared.sample.skill}</p>
-        </div>
-        <a className={textAction} href={safeUrl(shared.sample.url)} target="_blank" rel="noreferrer">Open work sample</a>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h2 id="shared-sample" className="text-lg font-semibold">Shared work sample</h2>
+        <a className={textAction} href={safeUrl(shared.sample.url)} target="_blank" rel="noreferrer" aria-label={'Open work sample: ' + shared.sample.title}>
+          {shared.sample.title}<ExternalLink size={14} aria-hidden="true" />
+        </a>
       </div>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-        {shared.jobs.map(job => <li key={job.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-stone-50 px-3 py-2 dark:bg-stone-800">
-          <span className="text-sm font-semibold">{job.company}</span><StatusPill status="Requirement covered" />
+      <p className={muted}>{shared.sample.skill} covered for</p>
+      <ul className="mt-2 flex flex-wrap gap-2" aria-label="Jobs with requirement covered">
+        {shared.jobs.map(job => <li key={job.id} className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold leading-5 text-blue-950 dark:bg-blue-950 dark:text-blue-200">
+          <Check size={13} aria-hidden="true" /><span>{job.company}</span>
         </li>)}
       </ul>
       {!!followups.size && <ul className="mt-3 grid gap-2">

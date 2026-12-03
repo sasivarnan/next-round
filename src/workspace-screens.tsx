@@ -21,7 +21,7 @@ type JobsProps = {
 export function JobsScreen({ workspace, impact, onJob, onSkill, onAddRound, onRound }: JobsProps) {
   const [selected, setSelected] = useState('')
   const job = workspace.jobs.find(item => item.id === selected) ?? workspace.jobs.find(isActiveJob) ?? workspace.jobs[0]
-  if (!job) return <Empty text="Add a job to start tracking your applications." />
+  if (!job) return <Empty text="No jobs yet." />
   const posting = safeUrl(job.url)
   const jobImpact = impact.filter(item => item.jobId === job.id)
   const sampleCount = jobImpact.filter(item => item.evidence > 0).length
@@ -45,7 +45,6 @@ export function JobsScreen({ workspace, impact, onJob, onSkill, onAddRound, onRo
         <div className="min-w-0">
           <p className={muted}>{job.company}</p>
           <h2 className="mt-1 wrap-break-word font-display text-2xl leading-tight font-semibold">{job.title}</h2>
-          <div className="mt-2"><StatusPill status={job.status} /></div>
         </div>
         <div className="flex flex-wrap gap-2">
           {posting && <a className={textAction} href={posting} target="_blank" rel="noreferrer">Open posting</a>}
@@ -59,7 +58,7 @@ export function JobsScreen({ workspace, impact, onJob, onSkill, onAddRound, onRo
       <section className="px-5 pb-6 pt-2 sm:px-7 sm:pb-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-lg font-semibold">Requirements</h3>
-          <p className={muted}>Work samples · {sampleCount} of {job.requirements.length}</p>
+          {job.requirements.length > 0 && <p className={muted}>{sampleCount} of {job.requirements.length} covered</p>}
         </div>
         {job.requirements.length ? <ul className="mt-3 grid gap-1 sm:grid-cols-2">
           {job.requirements.map(skill => {
@@ -67,12 +66,12 @@ export function JobsScreen({ workspace, impact, onJob, onSkill, onAddRound, onRo
             const status = evidence?.evidence ? 'Work sample' : evidence?.notes ? 'Skill note' : ''
             const Icon = evidence?.evidence ? CircleCheck : evidence?.notes ? NotebookPen : Circle
             return <li key={skill}><Button className={row + ' flex min-h-11 items-start gap-2.5 px-2 py-2 text-sm font-semibold'}
-              aria-label={skill + ', ' + (status || 'No evidence')} onClick={() => onSkill(skill)}>
+              title={status || 'No evidence'} aria-label={skill + ', ' + (status || 'No evidence')} onClick={() => onSkill(skill)}>
               <Icon size={17} aria-hidden="true" className={'mt-0.5 shrink-0 ' + (evidence?.evidence ? 'text-blue-900 dark:text-blue-300' : 'text-stone-500 dark:text-stone-400')} />
-              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span className="wrap-break-word">{skill}</span>{status && <StatusPill status={status} />}</span>
+              <span className="min-w-0 wrap-break-word">{skill}</span>
             </Button></li>
           })}
-        </ul> : <p className={'mt-3 ' + muted}>Add requirements in the job details.</p>}
+        </ul> : <p className={'mt-3 ' + muted}>No requirements yet.</p>}
       </section>
       <section className="px-5 pb-6 pt-2 sm:px-7 sm:pb-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -107,11 +106,11 @@ export function ActivityScreen({ workspace, onEntry, onRound }: ActivityProps) {
         <ul className={card + ' grid gap-1 p-2'}>{records.map(entry => <li key={entry.id}>
           <Button aria-label={'Edit practice entry: ' + entry.text} className={row + ' flex min-h-14 items-start gap-3 px-3 py-3'} onClick={() => onEntry(entry)}>
             <NotebookPen size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-blue-900 dark:text-blue-300" />
-            <span className="min-w-0 flex-1"><span className="line-clamp-2 wrap-break-word text-base leading-snug">{entry.text}</span>{entry.skill && <span className="mt-1 block text-sm text-stone-600 dark:text-stone-400">{entry.skill}</span>}</span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-base leading-snug">{entry.text}</span>{entry.skill && <span className="mt-1 block text-sm text-stone-600 dark:text-stone-400">{entry.skill}</span>}</span>
             <Pencil size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-stone-500 dark:text-stone-400" />
           </Button>
         </li>)}</ul>
-      </section>) : <Empty text="Your practice log is empty." />}
+      </section>) : <Empty text="No practice logged." />}
     </TabsPanel>
     <TabsPanel value="interviews" className="pt-6">
       {rounds.length ? <ul className={card + ' grid gap-1 p-2'}>{rounds.map(round => <li key={round.id}>

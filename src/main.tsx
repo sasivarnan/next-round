@@ -209,7 +209,7 @@ function App() {
         {error && !modal && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-200">{error}</p>}
         {page === 'today' && <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-12">
           <div className="grid min-w-0 gap-9">
-            <PrepCard workspace={data} pick={next} task={nextTask} budget={budget} onBudget={setBudget}
+            <PrepCard workspace={data} pick={next} task={nextTask} budget={budget} onBudget={setBudget} hasOpenDrill={snapshot.prepPaths.some(path => !path.practiced)}
               onOpen={() => setModal({ type: 'task', task: nextTask })}
               onComplete={() => { if (nextTask) toggleTask(nextTask) }} busy={busy}
               onEvidence={() => setModal({ type: 'evidence', skill: nextTask?.skill, suggestedTask: nextTask?.id })}
@@ -227,7 +227,7 @@ function App() {
               </div>
               <div className={card + ' grid gap-0.5 p-2 sm:p-3'}>
                 {otherTasks.map(task => <TaskRow key={task.id} task={task} busy={busy} onToggle={() => toggleTask(task)} onEdit={() => setModal({ type: 'task', task })} />)}
-                {!otherTasks.length && <p className={'p-3 ' + muted}>No other tasks planned for today.</p>}
+                {!otherTasks.length && !later.length && !done.length && <p className={'p-3 ' + muted}>No other tasks.</p>}
                 {!!later.length && <details>
                   <summary className="cursor-pointer rounded-md px-3 py-3 text-sm font-semibold text-stone-700 dark:text-stone-300">Later ({later.length})</summary>
                   {later.map(task => <TaskRow key={task.id} task={task} busy={busy} onToggle={() => toggleTask(task)} onEdit={() => setModal({ type: 'task', task })} />)}
@@ -239,17 +239,17 @@ function App() {
           </div>
           <aside className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1" aria-label="Upcoming and practice">
             <section className={card + ' p-5 sm:p-6'}>
-              <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-lg font-semibold">Next interview</h2>{nextRound && <StatusPill status={nextRound.date === today ? 'Today' : 'Upcoming'} />}</div>
+              <h2 className="font-display text-lg font-semibold">Next interview</h2>
               {nextRound ? <button className={row + ' mt-2 grid min-h-11 gap-1 px-2 py-2'} onClick={() => setModal({ type: 'round', round: nextRound })}>
                 <span className="flex items-center gap-2"><CalendarDays size={16} aria-hidden="true" className="shrink-0 text-blue-900 dark:text-blue-300" /><span className="wrap-break-word font-semibold">{nextRound.title}</span></span>
-                <span className="text-sm text-stone-600 dark:text-stone-400">{[data.jobs.find(job => job.id === nextRound.jobId)?.company, dateText(nextRound.date)].filter(Boolean).join(' · ')}</span>
+                <span className="text-sm text-stone-600 dark:text-stone-400">{[data.jobs.find(job => job.id === nextRound.jobId)?.company, nextRound.date === today ? 'Today' : dateText(nextRound.date)].filter(Boolean).join(' · ')}</span>
               </button> : <Button className={textAction + ' mt-1'} onClick={() => data.jobs.length ? setModal({ type: 'round' }) : setModal({ type: 'job' })}><Plus size={16} aria-hidden="true" /> {data.jobs.length ? 'Add interview' : 'Add a job'}</Button>}
             </section>
             <section className={card + ' p-5 sm:p-6'}>
               <div className="flex items-center justify-between gap-3"><h2 className="font-display text-lg font-semibold">Practice streak</h2><Flame size={18} aria-hidden="true" className="text-blue-900 dark:text-blue-300" /></div>
               <p className="mt-1 flex items-baseline gap-2"><strong className="font-display text-3xl font-semibold tabular-nums tracking-tight">{current}</strong><span className="text-sm text-stone-600 dark:text-stone-400">{current === 1 ? 'day' : 'days'}</span></p>
               <div className="mt-3 grid grid-cols-7 gap-1.5" aria-label="Last seven days">{Array.from({ length: 7 }, (_, index) => shiftDay(today, index - 6)).map(day => <div className="grid justify-items-center gap-1.5" key={day} title={dateText(day) + (days.includes(day) ? ', practiced' : ', no activity')}><span className="text-xs font-semibold text-stone-600 dark:text-stone-400">{dateText(day, { weekday: 'short' }).slice(0, 1)}</span><span className={'grid aspect-square w-full max-w-8 place-items-center rounded-md ' + (days.includes(day) ? 'bg-blue-700 text-white dark:bg-blue-300 dark:text-blue-950' : day === today ? 'border border-blue-600 bg-blue-50 text-blue-900 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-300' : 'bg-stone-100 text-stone-500 dark:bg-stone-800 dark:text-stone-400')}>{days.includes(day) ? <Check size={14} aria-hidden="true" /> : <span aria-hidden="true">·</span>}</span></div>)}</div>
-              <p className="mt-4 text-sm text-stone-600 dark:text-stone-400">Best {best} · One day of grace</p>
+              <p className="mt-4 text-sm text-stone-600 dark:text-stone-400">Best {best}<span className="sr-only">. One day of grace.</span></p>
             </section>
             {!data.demo && (data.jobs.length > 0 || data.entries.length > 0 || data.evidence.length > 0 || data.tasks.length > 0) && <Link to="/settings" className={textAction}><ArrowDownToLine size={15} aria-hidden="true" />{lastBackupDue ? 'Backup due' : 'Backed up ' + dateText(data.lastBackup)}</Link>}
           </aside>
@@ -266,7 +266,7 @@ function App() {
         {page === 'settings' && <div className="grid max-w-5xl items-start gap-6 lg:grid-cols-2 xl:gap-8">
           <section className={card + ' p-5 sm:p-6'}><h2 className="mb-4 font-display text-xl font-bold">Profile</h2><ProfileForm initial={data.profile} onSave={profile => update(state => ({ ...state, profile }), 'Profile saved.', false)} /></section>
           <div className="grid gap-6">
-            <section className={card + ' p-5 sm:p-6'}><h2 className="font-display text-xl font-bold">Backups</h2><p className={'my-3 ' + muted}>{lastBackupDue ? 'Weekly backup due.' : 'Last exported ' + dateText(data.lastBackup) + '.'}</p><p className={'mb-3 ' + muted}>The backup file includes your interview notes and feedback.</p><div className="flex flex-wrap gap-2"><button disabled={busy} onClick={exportFile} className={secondary}><ArrowDownToLine size={16} /> Export backup</button><button onClick={() => fileInput.current?.click()} className={secondary}>Restore backup</button></div></section>
+            <section className={card + ' p-5 sm:p-6'}><h2 className="font-display text-xl font-bold">Backups</h2><p className={'my-3 ' + muted}>{lastBackupDue ? 'Weekly backup due.' : 'Last export ' + dateText(data.lastBackup) + '.'} Includes private notes.</p><div className="flex flex-wrap gap-2"><button disabled={busy} onClick={exportFile} className={secondary}><ArrowDownToLine size={16} /> Export backup</button><button onClick={() => fileInput.current?.click()} className={secondary}>Restore backup</button></div></section>
             <PeerTransfer data={data} onRestore={backup => setModal({ type: 'restore', backup })} />
             {data.demo && <section className={card + ' p-5 sm:p-6'}><h2 className="font-display text-lg font-bold">Sample workspace</h2><div className="mt-3 flex flex-wrap gap-2"><Link to="/demo-controls" className={secondary}>Manage sample</Link><button onClick={() => setModal({ type: 'reset' })} className={textAction}>Start fresh</button></div></section>}
           </div>

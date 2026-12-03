@@ -100,7 +100,6 @@ export function CheckinForm({ data, initial, onSave }: { data: Workspace; initia
   const ai = useSuggestion()
   useEffect(() => () => { mic.current?.stop() }, [])
   return <form className="grid gap-4" onSubmit={e => { e.preventDefault(); if (text.trim()) void onSave({id: initial?.id ?? uid(), text: text.trim(), day: initial?.day ?? dayAt(new Date(), data.profile.zone), skill: skill.trim()}, followup.trim()) }}>
-    <p className={muted}>Record what you practiced and what still needs work.</p>
     <Label title="What did you do today?"><textarea className={field} required rows={5} maxLength={8000} value={text} onChange={e => { setText(e.target.value); setQuote('') }} placeholder="I practiced two SQL queries and want to get better at explaining my approach." /></Label>
     <div className="flex flex-wrap gap-2">
       {speech === 'available' && <button type="button" className={secondary} onClick={async () => {
@@ -149,8 +148,8 @@ export function EvidenceForm({ data, suggested, initial, suggestedTask, onSave }
     {!!data.tasks.length && <Label title="Related drill (optional)"><Select value={taskId} onChange={event => setTaskId(event.target.value)}>
       <option value="">Choose a drill</option>{data.tasks.map(task => <option key={task.id} value={task.id}>{task.title}</option>)}
     </Select></Label>}
-    {link ? <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5 accent-blue-900 dark:accent-blue-300" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /> I reviewed this sample and it demonstrates the selected skill.</label>
-      : <p className={muted}>Add a link to confirm a work sample. You can save a skill note without one.</p>}
+    {link ? <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5 accent-blue-900 dark:accent-blue-300" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /> I reviewed this sample for the selected skill.</label>
+      : <p className={muted}>Link a sample or save a skill note.</p>}
     <button className={primary}>{initial ? 'Save changes' : 'Save evidence'}</button>
   </form>
 }

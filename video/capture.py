@@ -68,7 +68,7 @@ def record(page, origin, assets):
     save.click()
 
     shared = page.get_by_role("region", name="Shared work sample")
-    expect(shared.get_by_text("Requirement covered", exact=True)).to_have_count(2)
+    expect(shared.get_by_role("list", name="Jobs with requirement covered").get_by_role("listitem")).to_have_count(2)
     capture("shared", [shared])
     remaining = shared.get_by_text("Form & Field · Compare two window frames", exact=True)
     capture("remaining", [remaining.locator("..")])

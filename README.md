@@ -15,7 +15,7 @@ Open the localhost URL printed by Vite. Select **Try the demo** to load fictiona
 
 ## Try the demo
 
-1. On **Today**, open **Why this drill?**. Northstar's nearest interview puts its Window functions feedback at the top of the 25-minute plan.
+1. On **Today**, open **Why this drill?**. Northstar's interview puts its SQL feedback first. **View connections** opens the graph at the drill. Return to **Today** to continue.
 2. Select **Mark done**. In **Evidence needed**, select **Link work sample**. Open the sample SQL, check the review box, and save.
 3. **Shared work sample** shows the requirement covered for Northstar and Form & Field. Form & Field's feedback about window frames stays open. A/B test metrics is next.
 4. In **Target jobs**, open Form & Field's **Final interview** and change its date to today. Return to **Today**. The next drill is **Compare two window frames**, with the original feedback under **Why this drill?**.
