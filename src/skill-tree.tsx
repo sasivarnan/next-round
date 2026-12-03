@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@ui-sdk/react/button'
 import { dependencyCycle, mergeSkills, skillDependencies, skillKey, skillNames, type SkillDependency, type Workspace } from './model'
-import { field, Label, muted, primary } from './ui'
+import { field, Label, muted, primary, Select } from './ui'
 
 export function DependencyForm({ data, skill, onSave }: { data: Workspace; skill: string; onSave: (edges: SkillDependency[]) => Promise<void> }) {
   const edges = skillDependencies(data)
@@ -34,7 +34,7 @@ export function MergeSkillForm({ data, skill, onSave }: { data: Workspace; skill
     catch (error) { setError(error instanceof Error ? error.message : 'Could not merge these skills.') }
   }}>
     <p className={muted}>Move requirements, drills, and evidence from {skill} to one existing skill. Your original posting text and notes stay intact.</p>
-    <Label title="Keep this skill"><select required className={field} value={target} onChange={event => setTarget(event.target.value)}><option value="">Choose a skill</option>{options.map(option => <option key={option}>{option}</option>)}</select></Label>
+    <Label title="Keep this skill"><Select required value={target} onChange={event => setTarget(event.target.value)}><option value="">Choose a skill</option>{options.map(option => <option key={option}>{option}</option>)}</Select></Label>
     {error && <p role="alert" className="text-sm text-red-800 dark:text-red-300">{error}</p>}
     <Button type="submit" disabled={!target} className={primary}>Merge skills</Button>
   </form>

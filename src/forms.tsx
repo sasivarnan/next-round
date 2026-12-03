@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CircleHelp, Mic, MicOff, Sparkles } from 'lucide-react'
 import { dictate, extract, modelAvailability, speechAvailability, type RequirementSuggestion } from './ai'
 import { dayAt, safeUrl, skillKey, skillNames, uid, uniqueSkills, type Entry, type Evidence, type Job, type Profile, type Round, type Task, type Workspace } from './model'
-import { field, Label, muted, primary, secondary } from './ui'
+import { field, Label, muted, primary, secondary, Select } from './ui'
 
 const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed']
 const split = (text: string) => uniqueSkills(text.split(/[\n,]+/))
@@ -51,7 +51,7 @@ export function JobForm({ initial, onSave }: { initial?: Job; onSave: (job: Job)
       <Label title="Company"><input required className={field} value={company} onChange={e => setCompany(e.target.value)} placeholder="Company name" /></Label>
     </div>
     <Label title="Posting link"><input type="url" className={field} value={url} onChange={e => setUrl(e.target.value)} placeholder="https://" /></Label>
-    <Label title="Status"><select className={field} value={status} onChange={e => setStatus(e.target.value)}>{statuses.map(s => <option key={s}>{s}</option>)}</select></Label>
+    <Label title="Status"><Select value={status} onChange={e => setStatus(e.target.value)}>{statuses.map(s => <option key={s}>{s}</option>)}</Select></Label>
     <Label title="Job description"><textarea className={field} rows={4} maxLength={24000} value={description} onChange={e => { setDescription(e.target.value); setSources([]); setReview([]) }} placeholder="Paste the posting here to extract its requirements." /></Label>
     <Suggestion {...ai} label="Extract requirements" disabled={!description.trim()} onClick={() => void ai.run(() => extract('job', description), result => {
       const matches = result.requirements.filter(item => description.includes(item.quote))
@@ -143,9 +143,9 @@ export function EvidenceForm({ data, suggested, initial, suggestedTask, onSave }
     <Label title="Evidence title"><input required className={field} value={title} onChange={e => setTitle(e.target.value)} placeholder="Customer retention analysis" /></Label>
     <SkillInput data={data} skill={skill} onChange={value => {setSkill(value); setConfirmed(false)}} id="evidence-skill" />
     <Label title="Link to your work (optional)"><input type="url" className={field} value={url} onChange={e => {setUrl(e.target.value); setConfirmed(false)}} placeholder="https://" /></Label>
-    {!!data.tasks.length && <Label title="Related drill (optional)"><select className={field} value={taskId} onChange={event => setTaskId(event.target.value)}>
+    {!!data.tasks.length && <Label title="Related drill (optional)"><Select value={taskId} onChange={event => setTaskId(event.target.value)}>
       <option value="">Choose a drill</option>{data.tasks.map(task => <option key={task.id} value={task.id}>{task.title}</option>)}
-    </select></Label>}
+    </Select></Label>}
     {link ? <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5 accent-blue-900 dark:accent-blue-300" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /> I reviewed this sample and it demonstrates the selected skill.</label>
       : <p className={muted}>Add a link to confirm a work sample. You can save a skill note without one.</p>}
     <button className={primary}>{initial ? 'Save changes' : 'Save evidence'}</button>
@@ -171,7 +171,7 @@ export function RoundForm({ data, initial, target, onSave }: { data: Workspace; 
     void onSave(round, task.trim() ? { id: uid(), title: task.trim(), skill: skill.trim(), detail: quote, minutes: 15, done: false, source: title.trim() } : undefined)
   }
   return <form className="grid gap-4" onSubmit={submit}>
-    <Label title="Target job"><select className={field} value={jobId} onChange={e => setJobId(e.target.value)}>{data.jobs.map(j => <option key={j.id} value={j.id}>{j.company} · {j.title}</option>)}</select></Label>
+    <Label title="Target job"><Select value={jobId} onChange={e => setJobId(e.target.value)}>{data.jobs.map(j => <option key={j.id} value={j.id}>{j.company} · {j.title}</option>)}</Select></Label>
     <div className="grid gap-3 sm:grid-cols-2">
       <Label title="Round title"><input required className={field} value={title} onChange={e => setTitle(e.target.value)} /></Label>
       <Label title="Date"><input type="date" className={field} value={date} onChange={e => setDate(e.target.value)} /></Label>

@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Dialog as DialogRoot, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from '@ui-sdk/react/dialog'
-import { X, type LucideIcon } from 'lucide-react'
+import { ChevronDown, X, type LucideIcon } from 'lucide-react'
 
 export const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 dark:bg-blue-300 dark:text-blue-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 dark:hover:bg-blue-200 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900 dark:focus-visible:outline-blue-400'
 export const secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-stone-500 bg-white dark:bg-stone-900 px-4 py-2 text-sm font-semibold text-stone-800 dark:text-stone-200 transition hover:bg-stone-100 dark:hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900 dark:focus-visible:outline-blue-400'
@@ -11,6 +11,12 @@ export const muted = 'text-sm leading-relaxed text-stone-600 dark:text-stone-400
 
 export function Label({ title, children }: { title: string; children: ReactNode }) {
   return <label className="grid gap-1.5 text-sm font-semibold text-stone-800 dark:text-stone-200"><span>{title}</span>{children}</label>
+}
+export function Select({ className = field, children, ...props }: ComponentProps<'select'>) {
+  return <span className="relative block min-w-0">
+    <select {...props} className={className + ' appearance-none pr-10 forced-colors:appearance-auto forced-colors:pr-3'}>{children}</select>
+    <ChevronDown aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 my-auto size-4 text-stone-600 dark:text-stone-400 forced-colors:hidden" />
+  </span>
 }
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return <section><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-xl font-bold tracking-tight">{title}</h2>{action}</div>{children}</section>

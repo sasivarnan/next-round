@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { field, Label, muted, secondary, card } from './ui'
+import { field, Label, muted, secondary, card, Select } from './ui'
 import { readBackup, type Workspace } from './model'
 
 type Transfer = { type: 'workspace'; payload: Workspace } | { type: 'prep'; payload: string }
@@ -129,7 +129,7 @@ export function PeerTransfer({ data, onRestore }: { data: Workspace; onRestore: 
           {code && <Label title="Your code"><textarea className={field} readOnly rows={2} value={code} onFocus={e => e.currentTarget.select()} /></Label>}
         </>}
         {connected && <>
-          <Label title="Job to share"><select className={field} value={jobId} onChange={e => setJobId(e.target.value)}><option value="">Select a job</option>{data.jobs.map(j => <option value={j.id} key={j.id}>{j.company} · {j.title}</option>)}</select></Label>
+          <Label title="Job to share"><Select value={jobId} onChange={e => setJobId(e.target.value)}><option value="">Select a job</option>{data.jobs.map(j => <option value={j.id} key={j.id}>{j.company} · {j.title}</option>)}</Select></Label>
           <p className={muted}>A prep packet includes the selected role and its skill checklist. A workspace transfer includes private notes and feedback.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={secondary} disabled={busy || !job} onClick={() => void run(async () => {

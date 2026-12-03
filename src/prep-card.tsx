@@ -2,7 +2,7 @@ import { Button } from '@ui-sdk/react/button'
 import { GitBranch, Clock3 } from 'lucide-react'
 import type { Workspace, Task } from './model'
 import type { PrepPick } from './prep'
-import { card, muted, primary, secondary, textAction } from './ui'
+import { card, muted, primary, secondary, Select, textAction } from './ui'
 
 type Props = {
   workspace: Workspace; pick?: PrepPick; task?: Task; budget: number
@@ -18,7 +18,7 @@ export function PrepCard({ workspace, pick, task, budget, onBudget, onOpen, onCo
       <h2 id="next-drill-heading" className="font-display text-lg font-bold">Prepare next</h2>
       <label className="flex items-center gap-2 text-sm font-semibold text-stone-700 dark:text-stone-200">
         <Clock3 size={16} aria-hidden="true" /><span className="sr-only">Time available</span>
-        <select className="min-h-11 rounded-md border border-stone-500 bg-white px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-800 dark:bg-stone-900 dark:focus-visible:outline-blue-300" value={budget} onChange={event => onBudget(Number(event.target.value))}>{[10, 15, 25, 45, 60].map(minutes => <option key={minutes} value={minutes}>{minutes} min available</option>)}</select>
+        <Select className="min-h-11 rounded-md border border-stone-500 bg-white px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-800 dark:bg-stone-900 dark:focus-visible:outline-blue-300" value={budget} onChange={event => onBudget(Number(event.target.value))}>{[10, 15, 25, 45, 60].map(minutes => <option key={minutes} value={minutes}>{minutes} min available</option>)}</Select>
       </label>
     </div>
     <div className="mt-5" aria-live="polite">
