@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CircleHelp, Mic, MicOff, Sparkles } from 'lucide-react'
+import { partitionSample } from './demo'
 import { dictate, extract, modelAvailability, speechAvailability, type RequirementSuggestion } from './ai'
 import { dayAt, safeUrl, skillKey, skillNames, uid, uniqueSkills, type Entry, type Evidence, type Job, type Profile, type Round, type Task, type Workspace } from './model'
-import { field, Label, muted, primary, secondary, Select } from './ui'
+import { field, Label, muted, primary, secondary, Select, textAction } from './ui'
 
 const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed']
 const split = (text: string) => uniqueSkills(text.split(/[\n,]+/))
@@ -133,9 +134,10 @@ export function TaskForm({ data, initial, onSave }: { data: Workspace; initial?:
   </form>
 }
 export function EvidenceForm({ data, suggested, initial, suggestedTask, onSave }: { data: Workspace; suggested: string; initial?: Evidence; suggestedTask?: string; onSave: (evidence: Evidence) => Promise<void> }) {
-  const [title, setTitle] = useState(initial?.title ?? '')
+  const sampleUrl = data.demo && !initial && suggestedTask === partitionSample.taskId ? new URL(partitionSample.path, location.origin).href : ''
+  const [title, setTitle] = useState(initial?.title ?? (sampleUrl ? partitionSample.title : ''))
   const [skill, setSkill] = useState(initial?.skill ?? suggested)
-  const [url, setUrl] = useState(initial?.url ?? '')
+  const [url, setUrl] = useState(initial?.url ?? sampleUrl)
   const [confirmed, setConfirmed] = useState(initial?.confirmed ?? false)
   const [taskId, setTaskId] = useState(initial?.taskId ?? suggestedTask ?? '')
   const link = safeUrl(url)
@@ -143,6 +145,7 @@ export function EvidenceForm({ data, suggested, initial, suggestedTask, onSave }
     <Label title="Evidence title"><input required className={field} value={title} onChange={e => setTitle(e.target.value)} placeholder="Customer retention analysis" /></Label>
     <SkillInput data={data} skill={skill} onChange={value => {setSkill(value); setConfirmed(false)}} id="evidence-skill" />
     <Label title="Link to your work (optional)"><input type="url" className={field} value={url} onChange={e => {setUrl(e.target.value); setConfirmed(false)}} placeholder="https://" /></Label>
+    {sampleUrl && link === sampleUrl && <a href={sampleUrl} target="_blank" rel="noreferrer" className={textAction + ' w-fit'}>Open sample SQL</a>}
     {!!data.tasks.length && <Label title="Related drill (optional)"><Select value={taskId} onChange={event => setTaskId(event.target.value)}>
       <option value="">Choose a drill</option>{data.tasks.map(task => <option key={task.id} value={task.id}>{task.title}</option>)}
     </Select></Label>}

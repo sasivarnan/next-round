@@ -14,17 +14,21 @@ test('production Cypher ignores three distractors and reorders after confirmed w
   const db = new RelateDb()
   const query = (cypher: string, params?: object) => readRows(db.execute(cypher, params ? JSON.stringify(params) : null))
   let workspace = fresh(true, judgeDate)
-  function snapshot(budget = 25) {
+  function paths() {
     query(writeGraph, graphRows(workspace))
-    const paths = decodePrepPaths(query(readPrepPaths, { today: judgeDate }))
-    return choosePrep(paths, budget)
+    return decodePrepPaths(query(readPrepPaths, { today: judgeDate }))
   }
+  const snapshot = (budget = 25) => choosePrep(paths(), budget)
   try {
     const original = snapshot()
     assert.equal(original?.taskId, 'followup:round-screen')
     assert.equal(original?.paths[0]?.feedbackRoundId, 'round-screen')
     assert.deepEqual(original?.paths.map(path => path.jobId), ['job-northstar', 'job-form'])
     assert.equal(snapshot(10), undefined)
+    workspace.tasks.push({ id: 'generic-sql', title: 'Skim a window function', skill: 'Window functions', minutes: 5, done: false, source: '', detail: '' })
+    assert.equal(snapshot()?.taskId, 'followup:round-screen')
+    assert.equal(snapshot(10)?.taskId, 'generic-sql')
+    workspace.tasks = workspace.tasks.filter(task => task.id !== 'generic-sql')
     for (const step of walkthroughSteps) {
       workspace = applyWalkthrough(workspace, step, judgeDate, 'https://example.org')
       assert.equal(snapshot()?.taskId, step === 'sample' ? 'task-experiment' : original?.taskId, step)
@@ -32,6 +36,17 @@ test('production Cypher ignores three distractors and reorders after confirmed w
     const evidence = query(readImpact).filter(([, requirement]) => requirement === 'Window functions')
     assert.deepEqual(evidence.map(([job, , count]) => [job, count]), [['job:job-form', 1], ['job:job-northstar', 1]])
     assert.equal(snapshot()?.paths[0]?.jobId, 'job-northstar')
+    assert.ok(paths().some(path => path.feedbackRoundId === 'round-form-screen' && path.jobId === 'job-form'))
+    workspace.rounds = workspace.rounds.map(round => round.id === 'round-form-final' ? { ...round, date: judgeDate } : round)
+    assert.equal(snapshot()?.taskId, 'followup:round-form-screen')
+    assert.equal(snapshot()?.paths[0]?.feedbackRoundId, 'round-form-screen')
+
+    workspace = fresh(true, judgeDate)
+    workspace.tasks[0].done = true
+    assert.ok(paths().some(path => path.practiced && path.feedbackRoundId === 'round-screen'))
+    assert.equal(snapshot()?.taskId, 'task-experiment')
+    workspace = applyWalkthrough(workspace, 'sample', judgeDate, 'https://example.org')
+    assert.ok(!paths().some(path => path.practiced && path.feedbackRoundId === 'round-screen'))
 
     workspace = fresh(true, judgeDate)
     workspace.evidence.push({ id: 'generic-proof', title: 'Previously linked sample', skill: 'Window functions', url: 'https://example.org/sql', confirmed: true })

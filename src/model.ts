@@ -44,11 +44,12 @@ export function fresh(demo = true, today = dayAt()): Workspace {
     profile: { name: demo ? 'Alex Morgan' : '', role: demo ? 'Data analyst' : '', skills: demo ? ['SQL fundamentals', 'Data storytelling'] : [], zone: zone() },
     jobs: demo ? [
       { id: 'job-northstar', title: 'Product Data Analyst', company: 'Northstar', url: '', description: 'Use SQL and window functions to build product metrics. Experience with experiment design and communicating insights to product teams.', status: 'Interviewing', requirements: ['Window functions', 'Experiment design', 'Data storytelling'] },
-      { id: 'job-form', title: 'Business Intelligence Analyst', company: 'Form & Field', url: '', description: 'Query warehouse data, use window functions, and present trends.', status: 'Applied', requirements: ['SQL fundamentals', 'Window functions', 'Data storytelling'] },
+      { id: 'job-form', title: 'Business Intelligence Analyst', company: 'Form & Field', url: '', description: 'Query warehouse data, use window functions, and present trends.', status: 'Interviewing', requirements: ['SQL fundamentals', 'Window functions', 'Data storytelling'] },
       { id: 'job-closed', title: 'Growth Analyst', company: 'Canopy', url: '', description: 'Design and evaluate experiments.', status: 'Closed', requirements: ['Experiment design'] },
     ] : [],
     tasks: demo ? [
       { id: 'followup:round-screen', title: 'Explain a window function out loud', detail: 'Use one query to explain what PARTITION BY changes and why you chose it.', skill: 'Window functions', minutes: 15, done: false, source: 'Northstar technical screen' },
+      { id: 'followup:round-form-screen', title: 'Compare two window frames', detail: 'Use the same ordering to compare a running total with a trailing three-row total.', skill: 'Window functions', minutes: 15, done: false, source: 'Form & Field SQL screen' },
       { id: 'task-experiment', title: 'Sketch the metrics for an A/B test', detail: 'Pick a primary metric, a guardrail, and one reason the result could be misleading.', skill: 'Experiment design', minutes: 15, done: false, source: 'Northstar job requirements' },
       { id: 'task-story', title: 'Prepare an example of influencing a decision', detail: 'Write down the decision, what you found, and the outcome.', skill: 'Data storytelling', minutes: 10, done: true, source: 'Portfolio review' },
     ] : [],
@@ -60,6 +61,8 @@ export function fresh(demo = true, today = dayAt()): Workspace {
     rounds: demo ? [
       { id: 'round-1', jobId: 'job-northstar', title: 'Technical interview', date: shiftDay(today, 1), feedback: '', reflection: '', done: false },
       { id: 'round-screen', jobId: 'job-northstar', title: 'Technical screen', date: shiftDay(today, -1), feedback: 'The query worked. Practice explaining why you partition by customer before you discuss the result.', reflection: '', done: true },
+      { id: 'round-form-final', jobId: 'job-form', title: 'Final interview', date: shiftDay(today, 3), feedback: '', reflection: '', done: false },
+      { id: 'round-form-screen', jobId: 'job-form', title: 'SQL screen', date: shiftDay(today, -2), feedback: 'Your totals were right. Explain when to use a running frame and when to use a three-row frame.', reflection: '', done: true },
     ] : [],
     evidence: demo ? [{ id: 'proof-1', title: 'Retention dashboard walkthrough', skill: 'Data storytelling', url: '' }] : [],
   }

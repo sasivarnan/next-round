@@ -31,7 +31,7 @@
       "company": "Form & Field",
       "url": "",
       "description": "Query warehouse data, use window functions, and present trends.",
-      "status": "Applied",
+      "status": "Interviewing",
       "requirements": [
         "SQL fundamentals",
         "Window functions",
@@ -59,6 +59,15 @@
       "minutes": 15,
       "done": false,
       "source": "Northstar technical screen"
+    },
+    {
+      "id": "followup:round-form-screen",
+      "title": "Compare two window frames",
+      "detail": "Use the same ordering to compare a running total with a trailing three-row total.",
+      "skill": "Window functions",
+      "minutes": 15,
+      "done": false,
+      "source": "Form & Field SQL screen"
     },
     {
       "id": "task-experiment",
@@ -115,6 +124,24 @@
       "title": "Technical screen",
       "date": "2026-12-02",
       "feedback": "The query worked. Practice explaining why you partition by customer before you discuss the result.",
+      "reflection": "",
+      "done": true
+    },
+    {
+      "id": "round-form-final",
+      "jobId": "job-form",
+      "title": "Final interview",
+      "date": "2026-12-06",
+      "feedback": "",
+      "reflection": "",
+      "done": false
+    },
+    {
+      "id": "round-form-screen",
+      "jobId": "job-form",
+      "title": "SQL screen",
+      "date": "2026-12-01",
+      "feedback": "Your totals were right. Explain when to use a running frame and when to use a three-row frame.",
       "reflection": "",
       "done": true
     }

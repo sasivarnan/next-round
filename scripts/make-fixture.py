@@ -9,7 +9,7 @@ bundle = json.load(sys.stdin)
 directory = Path(sys.argv[1])
 directory.mkdir(parents=True, exist_ok=True)
 
-for stage in ("before", "after"):
+for stage in ("before", "after", "rescheduled"):
     path = directory / f"{stage}.rl"
     if path.exists():
         path.unlink()

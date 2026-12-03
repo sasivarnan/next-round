@@ -125,8 +125,8 @@ export function ActivityScreen({ workspace, onEntry, onRound }: ActivityProps) {
   </Tabs>
 }
 
-type SampleProps = { workspace: Workspace; busy: boolean; recommendation?: string; onStep: (step: WalkthroughStep) => void; onReset: () => void }
-export function SampleControls({ workspace, busy, recommendation, onStep, onReset }: SampleProps) {
+type SampleProps = { workspace: Workspace; busy: boolean; recommendation?: string; onStep: (step: WalkthroughStep) => void; onReset: () => void; onReload: () => void }
+export function SampleControls({ workspace, busy, recommendation, onStep, onReset, onReload }: SampleProps) {
   if (!workspace.demo) return <Empty text="These controls are available in the sample workspace." />
   return <div className="grid max-w-3xl gap-5">
     <section className={card + ' p-5 sm:p-7'} aria-labelledby="sample-recommendation">
@@ -140,7 +140,10 @@ export function SampleControls({ workspace, busy, recommendation, onStep, onRese
           {walkthroughDone(workspace, step) ? <Check size={16} aria-hidden="true" /> : null}{walkthroughLabels[step]}
         </Button>
       </li>)}</ol>
-      <Button className={textAction + ' mt-4'} disabled={busy || !walkthroughSteps.some(step => walkthroughDone(workspace, step))} onClick={onReset}>Reset demo checks</Button>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button className={textAction} disabled={busy || !walkthroughSteps.some(step => walkthroughDone(workspace, step))} onClick={onReset}>Reset demo checks</Button>
+        <Button className={textAction} disabled={busy} onClick={onReload}>Reload sample workspace</Button>
+      </div>
     </section>
   </div>
 }

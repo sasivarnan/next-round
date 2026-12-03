@@ -28,7 +28,7 @@ export function Chip({ children }: { children: ReactNode }) {
   return <span className="inline-flex rounded-md bg-stone-100 dark:bg-stone-800 px-2 py-1 text-xs font-bold text-stone-700 dark:text-stone-300">{children}</span>
 }
 export function StatusPill({ status }: { status: string }) {
-  const emphasized = ['Interviewing', 'Offer', 'Upcoming', 'Today', 'Work sample'].includes(status)
+  const emphasized = ['Interviewing', 'Offer', 'Upcoming', 'Today', 'Work sample', 'Requirement covered'].includes(status)
   return <span className={'inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5 ' + (emphasized
     ? 'bg-blue-100 text-blue-950 dark:bg-blue-950 dark:text-blue-200'
     : 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300')}>{status}</span>

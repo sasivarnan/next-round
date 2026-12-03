@@ -1,6 +1,11 @@
 import { shiftDay, type Workspace } from './model'
 
 const walkthroughClosedJob = 'walkthrough-closed-job'
+export const partitionSample = {
+  taskId: 'followup:round-screen',
+  title: 'Partition by customer',
+  path: '/demo/window-functions.sql',
+}
 export const walkthroughSteps = ['note', 'prerequisite', 'closed', 'sample'] as const
 export type WalkthroughStep = typeof walkthroughSteps[number]
 export const walkthroughLabels: Record<WalkthroughStep, string> = {
@@ -23,12 +28,12 @@ export function applyWalkthrough(data: Workspace, step: WalkthroughStep, today: 
   }
   const prerequisite = step === 'prerequisite'
   const linked = step !== 'note'
-  const drill = data.tasks.find(task => task.id === 'followup:round-screen') ?? data.tasks.find(task => task.id === 'task-window')
+  const drill = data.tasks.find(task => task.id === partitionSample.taskId) ?? data.tasks.find(task => task.id === 'task-window')
   return {
     ...data, evidence: [...data.evidence, {
-      id: 'walkthrough-' + step, title: prerequisite ? 'Synthetic SQL fundamentals sample' : linked ? 'Synthetic window functions sample' : 'Window functions practice note',
+      id: 'walkthrough-' + step, title: prerequisite ? 'Synthetic SQL fundamentals sample' : linked ? partitionSample.title : 'Window functions practice note',
       skill: prerequisite ? 'SQL fundamentals' : 'Window functions',
-      url: linked ? new URL(prerequisite ? '/demo/sql-fundamentals.sql' : '/demo/window-functions.sql', origin).href : '',
+      url: linked ? new URL(prerequisite ? '/demo/sql-fundamentals.sql' : partitionSample.path, origin).href : '',
       confirmed: linked, taskId: step === 'sample' ? drill?.id : undefined,
     }],
   }

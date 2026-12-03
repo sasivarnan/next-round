@@ -2,7 +2,7 @@
 
 Next Round helps people preparing for several interviews decide what to practice next. It connects job requirements, interview feedback, and work samples in a private workspace.
 
-[Watch the 78-second demo](https://raw.githubusercontent.com/sasivarnan/next-round/main/public/demo/walkthrough.mp4)
+[Watch the demo](https://raw.githubusercontent.com/sasivarnan/next-round/main/public/demo/walkthrough.mp4)
 
 ## Run locally
 
@@ -17,10 +17,12 @@ Open the localhost URL printed by Vite. Select **Try the demo** to load fictiona
 
 ## Try the demo
 
-1. On **Today**, open **Why this drill?**. The 25-minute plan recommends a Window functions drill tied to interview feedback and two job requirements.
-2. Open **Settings → Manage sample** and run the first three checks. A skill note, a sample for a prerequisite, and a round on a closed job leave the recommendation in place.
-3. Select **Confirm the Window functions sample**. The next drill switches to A/B test metrics. In **Target jobs**, Northstar now has samples for 1 of 3 requirements and Form & Field has samples for 2 of 3.
-4. Return to **Today** and reload to check that the new plan persists. Use **Reset demo checks** under **Manage sample** to repeat the demo.
+1. On **Today**, open **Why this drill?**. Northstar's nearest interview puts its Window functions feedback at the top of the 25-minute plan.
+2. Select **Mark done**. In **Evidence needed**, select **Link work sample**. Open the sample SQL, check the review box, and save.
+3. **Shared work sample** shows the requirement covered for Northstar and Form & Field. Form & Field's feedback about window frames stays open. A/B test metrics is next.
+4. In **Target jobs**, open Form & Field's **Final interview** and change its date to today. Return to **Today**. The next drill is **Compare two window frames**, with the original feedback under **Why this drill?**.
+
+To start the story again or update an older sample, use **Settings → Manage sample → Reload sample workspace**. **Manage sample** also has optional checks for a skill note, a prerequisite-only sample, and a closed job round.
 
 ## How Relate is used
 
@@ -37,11 +39,11 @@ flowchart LR
 
 Relate runs in a browser worker through WebAssembly. It stores the workspace in one database file in the browser's Origin Private File System (OPFS). This lets the app read and update the graph on the device.
 
-Cypher finds open drills that cover skills or prerequisites for active jobs. The app filters the results by available time and ranks them by interview date, jobs helped, how directly the drill matches, and duration. Coverage counts confirmed samples linked to the required skill. [Prep query](public/demo/prep-paths.cypher) · [Coverage query](public/demo/coverage.cypher)
+Cypher finds open drills and feedback drills that still need evidence. The app filters open drills by available time and ranks them by interview date. A feedback drill uses the date of the job that gave the feedback, even if it also helps another job. When dates match, the app considers feedback first, then jobs helped, how directly the drill matches, and duration. A confirmed sample can cover a skill for several jobs. Feedback follow-ups use evidence linked to the specific drill. [Prep query](public/demo/prep-paths.cypher) · [Coverage query](public/demo/coverage.cypher)
 
 ## Inspect the sample databases
 
-The two native Relate files show the graph before and after the four demo checks. The app also accepts their JSON backups under **Settings → Restore backup**. [Before database](public/demo/before.rl) · [After database](public/demo/after.rl) · [Before backup](public/demo/before.json) · [After backup](public/demo/after.json)
+The native Relate files show the graph before the work sample, after confirmation, and after rescheduling. The matching JSON files can be opened under **Settings → Restore backup**. [Before](public/demo/before.rl) · [After confirmation](public/demo/after.rl) · [After rescheduling](public/demo/rescheduled.rl) · [JSON backups](public/demo)
 
 To inspect them from a shell, install the Relate Python client and run the same prep query against both files.
 
@@ -52,14 +54,16 @@ from pathlib import Path
 import relate
 
 query = Path("public/demo/prep-paths.cypher").read_text()
-for stage in ("before", "after"):
+for stage in ("before", "after", "rescheduled"):
     with relate.connect(f"public/demo/{stage}.rl", read_only=True) as db:
         rows = db.execute(query, {"today": "2026-12-03"}).fetchall()
-        print(stage, len(rows), sorted({row["task.key"] for row in rows}))
+        print(stage, len(rows))
+        for row in rows:
+            print(row["task.key"], row["upcoming"], row["feedback.key"])
 PY
 ```
 
-The saved fixture uses a fixed date so the results stay the same. Expect three paths for two drills before the checks and one path for the A/B test drill after them.
+Expect five paths before confirmation and two afterward. In the rescheduled file, the Form & Field drill has the earlier interview date. The saved fixture uses a fixed date so these results stay the same.
 
 ## Verify
 

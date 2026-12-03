@@ -7,16 +7,20 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 CAPTIONS = [
-    ("01-initial", 11, "What should I practice in the next 25 minutes?",
-     "Relate picks a 15-minute Window functions drill for two active jobs."),
-    ("02-paths", 14, "Why this drill?",
-     "The recommendation shows the interview feedback and the two role requirements behind it."),
-    ("03-controls", 14, "Three controls leave the recommendation unchanged",
-     "A note, a prerequisite sample, and a closed-job round do not resolve the Window functions gap."),
-    ("04-changed", 14, "One confirmed work sample changes the plan",
-     "The sample addresses the drill. Experiment design is now the next uncovered requirement to prepare."),
-    ("05-coverage", 11, "The same work sample supports both active jobs",
-     "The workspace persists in local Relate. Before and after stores are included in the judge kit."),
+    ("01-initial", 9, "Two interviews. Twenty-five minutes to prepare.",
+     "Relate recommends a 15-minute drill based on the jobs, their dates, and the interview feedback."),
+    ("02-paths", 12, "See why the drill comes first",
+     "Northstar asked Alex to explain why the SQL query partitions by customer."),
+    ("03-practiced", 9, "Practice is done. Evidence is still needed.",
+     "Marking the drill done logs practice. The Evidence needed card keeps the follow-up visible."),
+    ("04-confirm", 9, "Review and link a work sample",
+     "The sample demonstrates Window functions and is linked to the Northstar drill."),
+    ("05-coverage", 12, "One sample covers a requirement for both jobs",
+     "Form & Field's separate feedback about window frames still needs its own drill."),
+    ("06-reschedule", 9, "Form & Field moves its final interview to today",
+     "Change the date in the interview form. Relate keeps the original feedback and work sample."),
+    ("07-replanned", 12, "The next drill changes with the interview date",
+     "The window-frame drill moves to the top. Its original feedback is still one click away."),
 ]
 
 

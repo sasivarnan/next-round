@@ -5,10 +5,10 @@ export type GraphNode = { key: string; kind: RecordKind; title: string }
 export type GraphLink = { from: string; to: string; kind: string }
 export type WorkspaceGraph = { nodes: GraphNode[]; links: GraphLink[] }
 export const profileKey = 'profile:local'
-export const graphVersion = 4
+export const graphVersion = 5
 
 export function graphRows(data: Workspace) {
-  const nodes: (GraphNode & { active?: boolean; ready?: boolean; minutes?: number; pending?: boolean; date?: string; hasFeedback?: boolean })[] = [{ key: profileKey, kind: 'profile', title: data.profile.name || 'My workspace' }]
+  const nodes: (GraphNode & { active?: boolean; ready?: boolean; practiced?: boolean; minutes?: number; pending?: boolean; date?: string; hasFeedback?: boolean })[] = [{ key: profileKey, kind: 'profile', title: data.profile.name || 'My workspace' }]
   const links: GraphLink[] = []
   const skill = (name: string) => 'skill:' + skillKey(name)
   const link = (from: string, to: string, kind: string) => links.push({ from, to, kind })
@@ -24,7 +24,7 @@ export function graphRows(data: Workspace) {
   const tasks = new Set(data.tasks.map(task => task.id))
   const entries = new Set(data.entries.map(entry => entry.id))
   for (const t of data.tasks) {
-    const key = add('task', t.id, t.title, [t.skill], 'practices', { ready: !t.done && t.showToday !== false, minutes: t.minutes })
+    const key = add('task', t.id, t.title, [t.skill], 'practices', { ready: !t.done && t.showToday !== false, practiced: t.done, minutes: t.minutes })
     if (entries.has('complete:' + t.id)) link('entry:complete:' + t.id, key, 'completes')
   }
   for (const e of data.entries) {
@@ -118,7 +118,7 @@ CALL () {
 CALL () {
   UNWIND $nodes AS row
   CREATE (n:Record {key: row.key, kind: row.kind, title: row.title})
-  SET n.active = row.active, n.ready = row.ready, n.minutes = row.minutes,
+  SET n.active = row.active, n.ready = row.ready, n.practiced = row.practiced, n.minutes = row.minutes,
       n.pending = row.pending, n.date = row.date, n.hasFeedback = row.hasFeedback
   RETURN count(*) AS records
 }

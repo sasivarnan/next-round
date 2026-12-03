@@ -17,6 +17,7 @@ import { useWelcomeTour } from './tour'
 import { ThemeToggle } from './theme'
 import { choosePrep } from './prep'
 import { PrepCard } from './prep-card'
+import { PrepProgress } from './prep-progress'
 import { applyWalkthrough, resetWalkthrough } from './demo'
 import { ActivityScreen, dateText, JobsScreen, row, SampleControls } from './workspace-screens'
 
@@ -31,7 +32,7 @@ const pages = [
 ] as const
 const routes = [...pages, { id: 'demo', path: '/demo-controls', label: 'Sample controls' }] as const
 type Page = typeof routes[number]['id']
-type Modal = { type: 'checkin' | 'job' | 'task' | 'round' | 'evidence' | 'restore' | 'reset' | 'dependencies' | 'remove' | 'merge'; draftTask?: Task; suggestedTask?: string; entry?: Entry; evidence?: Evidence; removal?: RemovableRecord; job?: Job; task?: Task; round?: Round; target?: string; skill?: string; backup?: Workspace }
+type Modal = { type: 'checkin' | 'job' | 'task' | 'round' | 'evidence' | 'restore' | 'reset' | 'reset-sample' | 'dependencies' | 'remove' | 'merge'; draftTask?: Task; suggestedTask?: string; entry?: Entry; evidence?: Evidence; removal?: RemovableRecord; job?: Job; task?: Task; round?: Round; target?: string; skill?: string; backup?: Workspace }
 const titles: Record<Page, string> = { today: 'Today', jobs: 'Target jobs', skills: 'Workspace graph', activity: 'Activity', settings: 'Settings', demo: 'Sample controls' }
 function replace<T extends {id: string}>(list: T[], item: T) {
   return list.some(previous => previous.id === item.id) ? list.map(previous => previous.id === item.id ? item : previous) : [...list, item]
@@ -217,6 +218,8 @@ function App() {
                 id: uid(), title: 'Practice ' + starter, skill: starter, minutes: 15, done: false, source: 'Open job requirement',
                 detail: 'Work through one concrete example. Save the result and explain the decision you made.',
               } }) }} />
+            <PrepProgress snapshot={snapshot} nextTaskId={nextTask?.id}
+              onEvidence={task => setModal({ type: 'evidence', skill: task.skill, suggestedTask: task.id })} />
             <section id="tour-prep" className="min-w-0">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-display text-2xl font-semibold tracking-tight">Prep tasks</h2>
@@ -256,7 +259,8 @@ function App() {
           onAddRound={target => setModal({ type: 'round', target })} onRound={round => setModal({ type: 'round', round })} />}
         {page === 'demo' && <SampleControls workspace={data} busy={busy} recommendation={nextTask?.title}
           onStep={step => void update(state => applyWalkthrough(state, step, today, location.origin), 'Sample updated.', false)}
-          onReset={() => void update(resetWalkthrough, 'Sample checks reset.', false)} />}
+          onReset={() => void update(resetWalkthrough, 'Sample checks reset.', false)}
+          onReload={() => setModal({ type: 'reset-sample' })} />}
         {page === 'skills' && <Suspense fallback={<p className={muted}>Opening graph…</p>}><WorkspaceMap graph={snapshot.graph} workspace={data} selected={graphFocus} onSelect={setGraphFocus} onOpen={openGraphRecord} onEvidence={skill => setModal({ type: 'evidence', skill })} onDependencies={skill => setModal({ type: 'dependencies', skill })} onMerge={skill => setModal({ type: 'merge', skill })} /></Suspense>}
         {page === 'activity' && <ActivityScreen workspace={data} onEntry={entry => setModal({ type: 'checkin', entry })} onRound={round => setModal({ type: 'round', round })} />}
         {page === 'settings' && <div className="grid max-w-5xl items-start gap-6 lg:grid-cols-2 xl:gap-8">
@@ -278,7 +282,7 @@ function App() {
       catch (err) { setError(err instanceof Error ? err.message : 'Could not open the backup.') }
     }} />
     {notice && <div role="status" className="fixed bottom-5 right-5 z-20 rounded-lg bg-stone-900 dark:bg-stone-800 px-4 py-3 text-sm font-bold text-white shadow-lg">{notice}</div>}
-    {modal && <Dialog key={modal.type} title={modal.type === 'job' ? (modal.job ? 'Edit target job' : 'Add target job') : modal.type === 'round' ? (modal.round ? 'Interview round' : 'Add interview round') : ({ checkin: modal.entry ? 'Edit practice' : 'Log practice', task: modal.task ? 'Edit prep task' : 'Add prep task', evidence: modal.evidence ? 'Edit evidence' : 'Add skill evidence', restore: 'Restore workspace', reset: 'Start a fresh workspace', dependencies: 'Edit prerequisites', remove: 'Remove record', merge: 'Merge skill' } as const)[modal.type]} onClose={closeModal}>
+    {modal && <Dialog key={modal.type} title={modal.type === 'job' ? (modal.job ? 'Edit target job' : 'Add target job') : modal.type === 'round' ? (modal.round ? 'Interview round' : 'Add interview round') : ({ checkin: modal.entry ? 'Edit practice' : 'Log practice', task: modal.task ? 'Edit prep task' : 'Add prep task', evidence: modal.evidence ? 'Edit evidence' : 'Add skill evidence', restore: 'Restore workspace', reset: 'Start a fresh workspace', 'reset-sample': 'Reload sample workspace', dependencies: 'Edit prerequisites', remove: 'Remove record', merge: 'Merge skill' } as const)[modal.type]} onClose={closeModal}>
       {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 dark:bg-red-950 p-3 text-sm text-red-900 dark:text-red-200">{error}</p>}
       <fieldset disabled={busy} className="min-w-0">
         {modal.type === 'checkin' && <CheckinForm data={data} initial={modal.entry} onSave={(entry, followup) => update(state => {
@@ -310,6 +314,11 @@ function App() {
           </div>
         </div>}
         {modal.type === 'reset' && <><p className={muted}>This clears the current workspace, including any changes you made to the sample data.</p><div className="mt-4 flex justify-end"><button className={primary} onClick={() => void update(() => fresh(false), 'Fresh workspace created.')}>Clear and start fresh</button></div></>}
+        {modal.type === 'reset-sample' && <><p className={muted}>Reloading replaces this sample workspace and its edits with the current fictional records.</p>
+          <div className="mt-4 flex flex-wrap justify-end gap-2"><Button className={secondary} onClick={exportFile}>Export current</Button>
+            <Button className={primary} onClick={() => void update(() => fresh(true, today), 'Sample workspace reloaded.', true, () => { setBudget(25); nav('today') })}>Reload sample</Button>
+          </div>
+        </>}
       </fieldset>
     </Dialog>}
   </div>

@@ -3,3 +3,4 @@ dist
 *.rl
 !public/demo/before.rl
 !public/demo/after.rl
+!public/demo/rescheduled.rl
