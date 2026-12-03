@@ -3,63 +3,149 @@
     "id": "intro",
     "chapter": "Interview prep",
     "beats": [
-      {"narration": "Two interviews are coming up. You have twenty-five minutes to prepare. What should you practice?", "caption": "Know what to practice next."},
-      {"narration": "Next Round connects your target jobs, interview feedback, and work samples. Relate keeps that graph in your browser.", "caption": "Job requirements, feedback, and work samples"}
+      {
+        "narration": "Next Round is an interview prep workspace for people juggling more than one application.",
+        "caption": "Know what to practice next."
+      }
+    ]
+  },
+  {
+    "id": "overview",
+    "chapter": "What it does",
+    "beats": [
+      {
+        "narration": "Track your roles and interview dates. Turn feedback into practice drills, and link work samples to the skills they demonstrate.",
+        "caption": "Roles, feedback, and work samples"
+      },
+      {
+        "narration": "When you only have twenty-five minutes, Next Round gives you one drill and explains why it matters. Your workspace stays in your browser.",
+        "caption": "One drill that fits your time"
+      }
+    ]
+  },
+  {
+    "id": "relate",
+    "chapter": "How Prepare next works",
+    "beats": [
+      {
+        "narration": "Prepare next is powered by Relate. The graph links interview feedback to drills, and drills to the skills each job requires.",
+        "caption": "Relate finds matching drills"
+      },
+      {
+        "narration": "Next Round takes those results, filters them to fit your time, and ranks them by interview date and relevant feedback.",
+        "caption": "Next Round ranks the matches"
+      }
     ]
   },
   {
     "id": "plan",
     "chapter": "Pick a drill",
     "beats": [
-      {"shot": "today", "narration": "Let's open the sample workspace. Northstar interviews first, so Next Round recommends a fifteen-minute SQL drill.", "caption": "Northstar interviews first"},
-      {"shot": "why", "narration": "Open Why this drill to see the feedback. Northstar asked for a clearer explanation of how partitioning changes the query.", "caption": "See the feedback behind the drill"}
+      {
+        "shot": "today",
+        "narration": "Northstar interviews first. Its feedback puts a fifteen-minute SQL drill at the top.",
+        "caption": "Northstar interviews first"
+      },
+      {
+        "shot": "why",
+        "narration": "Why this drill shows what Northstar asked Alex to practice.",
+        "caption": "Read the original feedback"
+      },
+      {
+        "shot": "graph",
+        "narration": "View connections opens the graph at the drill. You can see the interview feedback and the skill it practices.",
+        "caption": "Follow the recommendation in the graph"
+      }
     ]
   },
   {
     "id": "practice",
     "chapter": "Log practice",
     "beats": [
-      {"shot": "mark", "narration": "After doing the drill, select Mark done.", "caption": "Record the practice"},
-      {"shot": "needed", "narration": "The practice is logged. An item stays on Today so you can link the work you did.", "caption": "Evidence needed"}
+      {
+        "shot": "mark",
+        "narration": "Select Mark done after practicing.",
+        "caption": "Record the practice"
+      },
+      {
+        "shot": "needed",
+        "narration": "The evidence item stays open.",
+        "caption": "Evidence needed"
+      }
     ]
   },
   {
     "id": "evidence",
     "chapter": "Link a work sample",
     "beats": [
-      {"shot": "sample", "narration": "Open Link work sample. In this workspace, a sample query is ready to review.", "caption": "Review the sample SQL"},
-      {"shot": "review", "narration": "Confirm that it demonstrates window functions, then save it against the drill.", "caption": "Confirm and save the sample"}
+      {
+        "shot": "sample",
+        "narration": "Open the sample query and review it.",
+        "caption": "Review the sample SQL"
+      },
+      {
+        "shot": "review",
+        "narration": "Confirm what it demonstrates and save.",
+        "caption": "Confirm and save the sample"
+      }
     ]
   },
   {
     "id": "coverage",
     "chapter": "See what changed",
     "beats": [
-      {"shot": "shared", "narration": "The same sample now covers the shared requirement at Northstar and Form and Field.", "caption": "One sample covers a requirement for both jobs"},
-      {"shot": "remaining", "narration": "Form and Field also asked about window frames. That feedback still has its own open drill.", "caption": "The window-frame follow-up stays open"}
+      {
+        "shot": "shared",
+        "narration": "One sample covers the shared requirement for both roles.",
+        "caption": "One work sample helps both jobs"
+      },
+      {
+        "shot": "remaining",
+        "narration": "Form and Field's separate feedback about window frames still needs its own drill.",
+        "caption": "The window-frame follow-up stays open"
+      }
     ]
   },
   {
     "id": "reschedule",
     "chapter": "Move an interview",
     "beats": [
-      {"shot": "job", "narration": "Now Form and Field moves its final interview to today.", "caption": "Open the final interview"},
-      {"shot": "date", "narration": "Change the date in Target jobs and save.", "caption": "Save the new interview date"}
+      {
+        "shot": "job",
+        "narration": "Now Form and Field moves its interview to today.",
+        "caption": "Open the final interview"
+      },
+      {
+        "shot": "date",
+        "narration": "Change the date and save the round.",
+        "caption": "Save the new interview date"
+      }
     ]
   },
   {
     "id": "replan",
     "chapter": "See the new plan",
     "beats": [
-      {"shot": "next", "narration": "Back on Today, the window-frame drill moves to the top.", "caption": "The next drill changes"},
-      {"shot": "next-why", "narration": "The original feedback is still there. The sample still counts for both jobs.", "caption": "The plan updates. Your work stays linked."}
+      {
+        "shot": "next",
+        "narration": "The window-frame drill moves to the top.",
+        "caption": "The next drill changes"
+      },
+      {
+        "shot": "next-why",
+        "narration": "The original feedback explains what to practice next.",
+        "caption": "The feedback stays attached"
+      }
     ]
   },
   {
     "id": "outro",
     "chapter": "Next Round",
     "beats": [
-      {"narration": "Next Round gives you a clear plan for your next interview.", "caption": "A clear plan for your next interview."}
+      {
+        "narration": "Next Round. A clear plan for your next interview.",
+        "caption": "A clear plan for your next interview."
+      }
     ]
   }
 ]

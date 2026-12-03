@@ -62,10 +62,10 @@ function ScreenView({ shot, viewport, frame, frames, showCursor = true }: {
   const right = Math.max(...boxes.map(box => box.x + box.width))
   const bottom = Math.max(...boxes.map(box => box.y + box.height))
   const baseScale = Math.max(screen.width / viewport.width, screen.height / viewport.height)
-  const focusScale = Math.max(baseScale, Math.min(1.19, screen.width / (right - left + 120), screen.height / (bottom - top + 120)))
+  const focusScale = Math.max(baseScale, Math.min(1.10, screen.width / (right - left + 120), screen.height / (bottom - top + 120)))
   const scale = focusScale + smooth(frame, [0, Math.max(1, frames)], [0, 0.012])
-  const x = clamp(screen.width / 2 - (left + right) * scale / 2, screen.width - viewport.width * scale, 0)
-  const y = clamp(screen.height / 2 - (top + bottom) * scale / 2, screen.height - viewport.height * scale, 0)
+  const x = clamp(screen.width - right * scale - 28, screen.width - viewport.width * scale, 0)
+  const y = clamp(screen.height - bottom * scale - 28, screen.height - viewport.height * scale, 0)
   const mask = `focus-${shot.path.replace(/[^a-z0-9]/g, '')}-${showCursor ? 'current' : 'previous'}`
   const focusOpacity = smooth(frame, [2, 12], [0, 1])
   return <div style={{ width: screen.width, height: screen.height, overflow: 'hidden', position: 'absolute', inset: 0 }}>
@@ -75,7 +75,7 @@ function ScreenView({ shot, viewport, frame, frames, showCursor = true }: {
         <defs><mask id={mask}><rect width="100%" height="100%" fill="white" />
           {boxes.map((box, i) => <rect key={i} {...box} rx="9" fill="black" />)}
         </mask></defs>
-        <rect width="100%" height="100%" fill="#0b1426" fillOpacity="0.28" mask={`url(#${mask})`} />
+        <rect width="100%" height="100%" fill="#0b1426" fillOpacity="0.22" mask={`url(#${mask})`} />
         {boxes.map((box, i) => <rect key={i} {...box} rx="9" fill="none" stroke="#4b83f6" strokeWidth="2.5" />)}
       </svg>
       {showCursor && shot.cursor && <Cursor point={shot.cursor} frame={frame} frames={frames} />}
@@ -111,6 +111,105 @@ function Bookend({ closing, shot, frame, fullFrame }: { closing: boolean; shot?:
   </AbsoluteFill>
 }
 
+function ExplainerHeader({ label, title }: { label: string; title: string }) {
+  return <div style={{ position: 'absolute', left: 150, top: 106 }}>
+    <div style={{ color: blue, fontSize: 28, marginBottom: 22 }}>{label}</div>
+    <div style={{ fontSize: 79, fontWeight: 650, letterSpacing: -4, lineHeight: 1.03 }}>{title}</div>
+  </div>
+}
+
+function RiseIn({ frame, at, children }: { frame: number; at: number; children: React.ReactNode }) {
+  const amount = smooth(frame, [at, at + 19], [0, 1])
+  return <div style={{ opacity: amount, transform: `translateY(${(1 - amount) * 21}px)` }}>{children}</div>
+}
+
+const features = [
+  { title: 'Target jobs', copy: 'Roles and interview dates', icon: 'M4 7h16v13H4zM8 7V4h8v3M4 12h16' },
+  { title: 'Interview feedback', copy: 'What to practice next', icon: 'M4 4h16v12H9l-5 4zM8 8h8M8 12h5' },
+  { title: 'Work samples', copy: 'Which skills your work covers', icon: 'M6 3h8l4 4v14H6zM14 3v5h4m-9 6 2 2 4-4' },
+]
+
+function ProductOverview({ frame, nextBeat }: { frame: number; nextBeat?: number }) {
+  return <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 70% 50%, #132c51, #0b1426 69%)' }}>
+    <ExplainerHeader label="Next Round" title="Your interview prep, in one place." />
+    <div style={{ position: 'absolute', left: 150, right: 150, top: 385, display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 28 }}>
+      {features.map((feature, index) => <RiseIn key={feature.title} frame={frame} at={[9, 63, 125][index]}>
+        <div style={{ padding: 36, borderRadius: 24, background: '#13243c', border: '1px solid #2e4d75', minHeight: 233 }}>
+          <div style={{ display: 'grid', width: 54, height: 54, placeItems: 'center', borderRadius: 15, color: blue, background: '#17365c', marginBottom: 27 }}>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={feature.icon} /></svg>
+          </div>
+          <div style={{ fontSize: 37, fontWeight: 620, letterSpacing: -0.7 }}>{feature.title}</div>
+          <div style={{ fontSize: 26, marginTop: 12, color: muted }}>{feature.copy}</div>
+        </div>
+      </RiseIn>)}
+    </div>
+    {nextBeat != null && <div style={{ position: 'absolute', left: 150, right: 150, bottom: 166 }}>
+      <RiseIn frame={nextBeat} at={8}>
+        <div style={{ padding: '29px 34px', borderRadius: 20, background: '#172e50', border: '1px solid #486f9b', display: 'flex', alignItems: 'center', gap: 31 }}>
+          <strong style={{ color: '#93c5fd', fontSize: 26 }}>25 min</strong>
+          <span style={{ fontSize: 35, fontWeight: 600 }}>One drill to do next</span>
+          <span style={{ marginLeft: 'auto', color: muted, fontSize: 23 }}>Stored in your browser</span>
+        </div>
+      </RiseIn>
+    </div>}
+  </AbsoluteFill>
+}
+
+const graphNodes = [
+  { x: 150, y: 358, width: 351, type: 'Feedback', label: 'Northstar’s technical screen', at: 11 },
+  { x: 669, y: 358, width: 367, type: 'Drill', label: 'Explain a window function', at: 43 },
+  { x: 1204, y: 358, width: 389, type: 'Required skill', label: 'Window functions', at: 76 },
+  { x: 1124, y: 593, width: 255, type: 'Job', label: 'Northstar', at: 108 },
+  { x: 1420, y: 593, width: 255, type: 'Job', label: 'Form & Field', at: 114 },
+]
+const graphEdges = [
+  { path: 'M501 418 H656', at: 51 },
+  { path: 'M1036 418 H1191', at: 83 },
+  { path: 'M1252 593 V489', at: 123 },
+  { path: 'M1548 593 V489', at: 127 },
+]
+
+function RelateExplainer({ frame, nextBeat }: { frame: number; nextBeat?: number }) {
+  return <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 64% 55%, #152d4c, #0b1426 73%)' }}>
+    <ExplainerHeader label="Embedded Relate graph" title="How Prepare next works" />
+    <svg width="1920" height="1080" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
+      <defs><marker id="explainer-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#79aaf0" /></marker></defs>
+      {graphEdges.map(edge => {
+        const progress = smooth(frame, [edge.at, edge.at + 20], [0, 1])
+        return <path key={edge.path} d={edge.path} fill="none" stroke="#79aaf0" strokeWidth="2.5" pathLength={1}
+          strokeDasharray="1" strokeDashoffset={1 - progress} markerEnd={progress >= 1 ? 'url(#explainer-arrow)' : undefined}
+          opacity={progress > 0 ? 1 : 0} />
+      })}
+    </svg>
+    {graphNodes.map(node => <div key={node.label} style={{ position: 'absolute', left: node.x, top: node.y, width: node.width }}>
+      <RiseIn frame={frame} at={node.at}>
+        <div style={{ height: 119, padding: '22px 24px', borderRadius: 18, background: '#132844', border: '1px solid #45638a', boxSizing: 'border-box' }}>
+          <div style={{ color: blue, fontSize: 22, marginBottom: 8 }}>{node.type}</div>
+          <div style={{ fontSize: 28, lineHeight: 1.11, fontWeight: 610 }}>{node.label}</div>
+        </div>
+      </RiseIn>
+    </div>)}
+    {[{ x: 528, y: 381, text: 'suggests', at: 59 }, { x: 1059, y: 381, text: 'practices', at: 91 }, { x: 1340, y: 530, text: 'require', at: 136 }].map(edge =>
+      <div key={edge.text} style={{ position: 'absolute', left: edge.x, top: edge.y, color: muted, fontSize: 21 }}>
+        <RiseIn frame={frame} at={edge.at}>{edge.text}</RiseIn>
+      </div>)}
+    <div style={{ position: 'absolute', left: 150, right: 150, bottom: 116, display: 'grid', gridTemplateColumns: '1fr 1.45fr', gap: 24 }}>
+      <RiseIn frame={frame} at={153}>
+        <div style={{ background: '#132844', border: '1px solid #45638a', padding: '22px 29px', borderRadius: 18 }}>
+          <div style={{ color: blue, fontSize: 22 }}>Relate</div>
+          <div style={{ fontWeight: 610, fontSize: 29, marginTop: 6 }}>Finds matching drills</div>
+        </div>
+      </RiseIn>
+      {nextBeat != null && <RiseIn frame={nextBeat} at={12}>
+        <div style={{ background: '#173965', border: '1px solid #5b89c4', padding: '22px 29px', borderRadius: 18 }}>
+          <div style={{ color: '#a6cbfb', fontSize: 22 }}>Next Round</div>
+          <div style={{ fontWeight: 610, fontSize: 29, marginTop: 6 }}>Filters by time and ranks the results</div>
+        </div>
+      </RiseIn>}
+    </div>
+  </AbsoluteFill>
+}
+
 function Walkthrough({ story, viewport, shots }: Props) {
   const frame = useCurrentFrame()
   const [fontHandle] = useState(() => delayRender('Loading Google Sans'))
@@ -137,6 +236,7 @@ function Walkthrough({ story, viewport, shots }: Props) {
   const { beat, scene, start, sceneStart } = item
   const local = frame - start
   const shot = beat.shot ? shots[beat.shot] : undefined
+  const nextBeat = start === sceneStart ? undefined : local
   const previousBeat = timeline[current - 1]?.beat
   const previous = previousBeat?.shot ? shots[previousBeat.shot] : undefined
   const incoming = previous ? smooth(local, [0, 7], [0, 1]) : 1
@@ -144,7 +244,9 @@ function Walkthrough({ story, viewport, shots }: Props) {
     {timeline.map(({ beat: cue, start: cueStart }) => <Sequence key={cue.audio} from={cueStart + cue.leadFrames} durationInFrames={cue.speechFrames} layout="none">
       <Audio src={staticFile(cue.audio)} />
     </Sequence>)}
-    {!shot ? <Bookend closing={scene.id === 'outro'} shot={shots[scene.id === 'outro' ? 'next' : 'today']} frame={local} fullFrame={frame - sceneStart} /> : <>
+    {scene.id === 'overview' ? <ProductOverview frame={frame - sceneStart} nextBeat={nextBeat} />
+      : scene.id === 'relate' ? <RelateExplainer frame={frame - sceneStart} nextBeat={nextBeat} />
+      : !shot ? <Bookend closing={scene.id === 'outro'} shot={shots[scene.id === 'outro' ? 'next' : 'today']} frame={local} fullFrame={frame - sceneStart} /> : <>
       <div style={{ position: 'absolute', left: screen.x, width: screen.width, top: 38, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Brand />
         <div style={{ display: 'flex', alignItems: 'center', gap: 17 }}>
