@@ -1,0 +1,69 @@
+import { profileKey } from './graph'
+
+export type PrepPath = {
+  taskId: string; jobId: string; requirement: string; route: { key: string; title: string }[]
+  minutes: number; interview: string; feedbackRoundId?: string
+}
+
+export type PrepPick = { taskId: string; minutes: number; paths: PrepPath[] }
+
+export const readPrepPaths = `
+MATCH (task:Record {kind: 'task', ready: true})-[:RELATED {kind: 'practices'}]->(skill:Record {kind: 'skill'})
+MATCH (job:Record {kind: 'job', active: true})-[:RELATED {kind: 'requires'}]->(required:Record {kind: 'skill'})
+MATCH p = (required)-[:RELATED*0..5]->(skill)
+WHERE all(edge IN relationships(p) WHERE edge.kind = 'builds-on')
+OPTIONAL MATCH (feedback:Record {kind: 'round', hasFeedback: true})-[:RELATED {kind: 'next-step'}]->(task)
+WHERE EXISTS { MATCH (feedback)-[:RELATED {kind: 'belongs-to'}]->(job) }
+WITH task, job, required, skill, p, feedback
+WHERE NOT EXISTS { MATCH (:Record {kind: 'evidence'})-[:RELATED {kind: 'demonstrates'}]->(required) }
+   OR (feedback IS NOT NULL AND NOT EXISTS {
+     MATCH (task)-[:RELATED {kind: 'produced'}]->(:Record {kind: 'evidence'})-[:RELATED {kind: 'demonstrates'}]->(skill)
+   })
+OPTIONAL MATCH (round:Record {kind: 'round', pending: true})-[:RELATED {kind: 'belongs-to'}]->(job)
+WHERE round.date >= $today
+WITH task, job, required, p, feedback, min(round.date) AS upcoming
+RETURN task.key, job.key, required.title, [node IN nodes(p) | [node.key, node.title]], task.minutes, upcoming, feedback.key
+`
+
+export function decodePrepPaths(rows: unknown[][]): PrepPath[] {
+  return rows.map(([task, job, requirement, path, minutes, date, round]) => ({
+    taskId: String(task).slice(5), jobId: String(job).slice(4), requirement: String(requirement),
+    route: (path as unknown[][]).map(([key, title]) => ({ key: String(key), title: String(title) })),
+    minutes: Number(minutes), interview: date == null ? '' : String(date),
+    feedbackRoundId: round == null ? undefined : String(round).slice(6),
+  }))
+}
+
+function comparePaths(a: PrepPath, b: PrepPath) {
+  // A path with an interview takes priority over a path with no scheduled round.
+  return Number(!a.interview) - Number(!b.interview)
+    || a.interview.localeCompare(b.interview)
+    || a.route.length - b.route.length
+    || a.requirement.localeCompare(b.requirement)
+}
+
+export function choosePrep(paths: PrepPath[], budget: number): PrepPick | undefined {
+  const groups = new Map<string, Map<string, PrepPath>>()
+  for (const path of paths) {
+    if (path.minutes > budget) continue
+    let byJob = groups.get(path.taskId)
+    if (!byJob) {
+      byJob = new Map()
+      groups.set(path.taskId, byJob)
+    }
+    const existing = byJob.get(path.jobId)
+    if (!existing || comparePaths(path, existing) < 0) byJob.set(path.jobId, path)
+  }
+  const picks = [...groups].map(([taskId, byJob]) => {
+    const paths = [...byJob.values()].sort(comparePaths)
+    return { taskId, minutes: paths[0].minutes, paths }
+  })
+  return picks.sort((a, b) => Number(!a.paths[0].interview) - Number(!b.paths[0].interview)
+    || a.paths[0].interview.localeCompare(b.paths[0].interview)
+    || b.paths.length - a.paths.length
+    || a.paths[0].route.length - b.paths[0].route.length
+    || a.minutes - b.minutes
+    || a.taskId.localeCompare(b.taskId))[0]
+}
+
+export const prepFocus = (pick: PrepPick) => pick.paths[0]?.route.at(-1)?.key ?? profileKey

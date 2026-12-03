@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css" layer(components);
+@import "driver.js/dist/driver.css" layer(components);
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Google Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Google Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
