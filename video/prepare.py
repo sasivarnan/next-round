@@ -18,8 +18,8 @@ def main():
     parser.add_argument("assets", type=Path)
     args = parser.parse_args()
     story = json.loads((args.assets / "story-render.json").read_text())
-    props = json.loads((args.assets / "shots.json").read_text())
-    props["story"] = story
+    recording = json.loads((args.assets / "recording.json").read_text())
+    props = {"story": story, "hasDeskPhoto": (args.assets / "desk.jpg").is_file(), "recordingHeight": recording["height"]}
     offset = 0
     captions = []
     for scene in story:

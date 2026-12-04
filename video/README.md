@@ -1,10 +1,10 @@
-# Next Round walkthrough
+# Next Round product film
 
-Chromium captures the real app. Kokoro generates the narration, and Remotion adds the highlights and overlays. [Narration and overlays](story.json)
+The demo is one continuous recording of the sample workspace in Chromium. The recorder follows the real pointer, opens the graph, saves a work sample, and reschedules an interview. Remotion adds the opening, closing, and short notes below the app. [Narration and captions](story.json)
 
-Use Node.js 24, Python 3.12, Chromium, and FFmpeg on Linux. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin` to a folder outside the repository. [Kokoro model files](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)
+Use Node.js 24 and Python 3.12 on Linux. Install Chromium, FFmpeg, Xvfb, xauth, Openbox, and xdotool. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin` to a directory outside the repository. [Kokoro model files](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)
 
-From the repository root, run:
+From the repository root run these commands.
 
 ```sh
 npm ci
@@ -15,10 +15,12 @@ python -m pip install playwright kokoro-onnx==0.6.1 soundfile
 video_assets=$(mktemp -d)
 models=/path/to/downloaded/models
 export CHROMIUM_PATH=/usr/bin/chromium
-python video/capture.py "$video_assets"
 python video/narrate.py "$video_assets" --models "$models"
+bash video/record.sh "$video_assets"
 cp node_modules/@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2 "$video_assets/google-sans.woff2"
-bash video/render.sh "$video_assets" "$video_assets/Next-Round-Walkthrough.mp4"
+bash video/render.sh "$video_assets" "$video_assets/Next-Round.mp4"
 ```
 
-The script creates a 1080p MP4 with English subtitles in the temporary directory. Keep generated audio, captures, models, and video with the render assets.
+The release uses an ImageGen desk photograph for the opening. To use a photograph, save a portrait crop as `desk.jpg` in the assets directory before rendering. The opening uses a printed-style schedule when the photo is absent.
+
+The final MP4 is 1080p with English subtitles. Keep the rendered video, browser recording, narration, and models outside Git.

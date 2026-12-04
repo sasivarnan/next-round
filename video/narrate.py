@@ -31,6 +31,8 @@ def main():
             beat["speechFrames"] = math.ceil(len(samples) / rate * FPS)
             beat["leadFrames"] = 12 if index == 0 else 7
             hold = 44 if scene["id"] == "outro" else 16 if index == len(scene["beats"]) - 1 else 10
+            if beat.get("id") == "reschedule":
+                hold = 65
             beat["frames"] = beat["leadFrames"] + beat["speechFrames"] + hold
             print(name, round(beat["frames"] / FPS, 2), flush=True)
 
