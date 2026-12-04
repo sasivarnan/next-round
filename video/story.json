@@ -2,22 +2,28 @@
   {
     "id": "opening",
     "beats": [
-      { "narration": "Meet Next Round, a private interview prep workspace for people applying to more than one role." },
-      { "narration": "When interviews overlap and prep time is short, Next Round helps you choose one drill and shows you why it matters." }
+      { "narration": "Next Round is a private workspace for your job search and interview prep. Use it to plan what to practice and see how your skills are growing." }
     ]
   },
   {
     "id": "features",
     "beats": [
-      { "narration": "Track your target roles and see which interview is coming up next." },
-      { "narration": "Turn feedback into a drill you can finish in the time you have." },
-      { "narration": "Save a work sample and see which job requirements it covers. Let's see how Alex uses it." }
+      { "narration": "Track applications, interview rounds, and feedback." },
+      { "narration": "Build a skill plan, log practice, and see your progress." },
+      { "narration": "Link work samples to the skills they demonstrate." }
+    ]
+  },
+  {
+    "id": "case",
+    "beats": [
+      { "narration": "Alex Morgan is a data analyst. At Northstar, Alex finished the technical screen for a Product Data Analyst role." },
+      { "narration": "At Form and Field, Alex finished the SQL screen for a Business Intelligence Analyst role. Both jobs require SQL window functions." }
     ]
   },
   {
     "id": "live",
     "beats": [
-      { "id": "plan", "caption": "One drill for the time you have", "narration": "Alex has two roles on the go. With twenty-five minutes free, Next Round picks a short SQL drill for the interview coming up first." },
+      { "id": "plan", "caption": "One drill for the time you have", "narration": "Alex has twenty-five minutes. Prepare next picks a fifteen-minute SQL drill for Northstar, whose interview is tomorrow." },
       { "id": "why", "caption": "The original interview feedback", "narration": "Why this drill? opens the original feedback. Northstar asked Alex to explain how a window function works." },
       { "id": "graph", "caption": "Feedback, practice, and job requirements", "narration": "View connections opens the Relate graph. It connects the drill to the feedback and the skill both jobs require." },
       { "id": "relate", "caption": "Relate finds drills. Next Round ranks them.", "narration": "Prepare next uses Relate to find matching drills. Next Round ranks them by interview date and feedback, and keeps the ones that fit your time." },

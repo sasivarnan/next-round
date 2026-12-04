@@ -5,7 +5,7 @@ import {
 } from 'remotion'
 
 type Beat = { id?: string; caption?: string; audio: string; speechFrames: number; leadFrames: number; frames: number }
-type Scene = { id: 'opening' | 'features' | 'live' | 'stack' | 'outro'; beats: Beat[] }
+type Scene = { id: 'opening' | 'features' | 'case' | 'live' | 'stack' | 'outro'; beats: Beat[] }
 type Props = { story: Scene[]; hasDeskPhoto: boolean; recordingHeight: number }
 
 const paper = '#f6f1e8'
@@ -43,7 +43,7 @@ function Opening({ scene, hasDeskPhoto }: { scene: Scene; hasDeskPhoto: boolean 
     </h1>
     <div style={{ position: 'absolute', left: 112, top: 620, maxWidth: 670, fontSize: 35, lineHeight: 1.37,
       color: quiet, opacity: answer, transform: `translateY(${10 * (1 - answer)}px)` }}>
-      A private workspace for interview prep.
+      A private workspace for your job search and interview prep.
     </div>
     <div style={{ position: 'absolute', top: 72, right: 82, width: 853, height: 936, overflow: 'hidden', background: '#e7dac7' }}>
       {hasDeskPhoto
@@ -66,16 +66,16 @@ function SlideHeading({ frame, label, title }: { frame: number; label: string; t
 }
 
 const features = [
-  { name: 'Track interviews', copy: 'See which round is next.', icon: 'M4 6h16v15H4zM4 10h16M8 3v5m8-5v5m-8 6h3m2 0h3' },
-  { name: 'Practice from feedback', copy: 'Turn feedback into a short drill.', icon: 'M4 4h16v12H9l-5 4zM8 8h8m-8 4h5' },
-  { name: 'Save work samples', copy: 'See which job requirements they cover.', icon: 'M6 3h8l4 4v14H6zM14 3v5h4m-9 6 2 2 4-4' },
+  { name: 'Track applications', copy: 'Keep rounds and feedback together.', icon: 'M4 6h16v15H4zM4 10h16M8 3v5m8-5v5m-8 6h3m2 0h3' },
+  { name: 'Build skills', copy: 'Plan drills and log your practice.', icon: 'M4 4h16v12H9l-5 4zM8 8h8m-8 4h5' },
+  { name: 'Save work samples', copy: 'See which skills your work demonstrates.', icon: 'M6 3h8l4 4v14H6zM14 3v5h4m-9 6 2 2 4-4' },
 ]
 
 function Features({ scene }: { scene: Scene }) {
   const frame = useCurrentFrame()
   let offset = 0
   return <AbsoluteFill>
-    <SlideHeading frame={frame} label="How it works" title="From feedback to a prep plan." />
+    <SlideHeading frame={frame} label="How it works" title="Plan, practice, and track progress." />
     <div style={{ position: 'absolute', left: 108, right: 108, top: 463, display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 32 }}>
       {features.map((feature, index) => {
         const progress = reveal(frame, offset + 9)
@@ -88,6 +88,43 @@ function Features({ scene }: { scene: Scene }) {
           <div style={{ marginTop: 10, fontSize: 29, lineHeight: 1.28, color: quiet }}>{feature.copy}</div>
         </div>
       })}
+    </div>
+  </AbsoluteFill>
+}
+
+const interviews = [
+  { company: 'Northstar', role: 'Product Data Analyst', focus: 'Product metrics and experiments', completed: 'Technical screen completed',
+    feedback: 'Explain why the query groups results by customer.', upcoming: 'Technical interview tomorrow' },
+  { company: 'Form & Field', role: 'Business Intelligence Analyst', focus: 'Warehouse reporting and trends', completed: 'SQL screen completed',
+    feedback: 'Explain when to use a running total or a three-row total.', upcoming: 'Final interview in three days' },
+]
+
+function SampleCase({ scene }: { scene: Scene }) {
+  const frame = useCurrentFrame()
+  const secondBeat = scene.beats[0].frames
+  const shared = reveal(frame, secondBeat + 135)
+  return <AbsoluteFill>
+    <SlideHeading frame={frame} label="Sample workspace" title="Meet Alex Morgan." />
+    <div style={{ position: 'absolute', left: 110, top: 374, fontSize: 34, color: quiet, opacity: reveal(frame, 14) }}>
+      Data analyst
+    </div>
+    <div style={{ position: 'absolute', left: 108, right: 108, top: 491, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 86 }}>
+      {interviews.map((interview, index) => {
+        const progress = reveal(frame, index === 0 ? 57 : secondBeat + 14)
+        return <div key={interview.company} style={{ borderTop: '2px solid #d6d0c4', paddingTop: 24, opacity: progress,
+          transform: `translateY(${12 * (1 - progress)}px)` }}>
+          <div style={{ fontSize: 49, fontWeight: 640, letterSpacing: -1.6 }}>{interview.company}</div>
+          <div style={{ marginTop: 5, fontSize: 32, fontWeight: 560 }}>{interview.role}</div>
+          <div style={{ marginTop: 6, fontSize: 26, color: quiet }}>{interview.focus}</div>
+          <div style={{ marginTop: 27, fontSize: 24, color: quiet }}>{interview.completed}</div>
+          <div style={{ marginTop: 8, fontSize: 31, color: ink }}>{interview.feedback}</div>
+          <div style={{ marginTop: 27, fontSize: 25, fontWeight: 600, color: blue }}>{interview.upcoming}</div>
+        </div>
+      })}
+    </div>
+    <div style={{ position: 'absolute', left: 108, top: 941, display: 'flex', alignItems: 'center', gap: 19, fontSize: 30,
+      fontWeight: 580, opacity: shared }}>
+      <div style={{ width: 34, height: 3, background: blue }} />Both roles require SQL window functions
     </div>
   </AbsoluteFill>
 }
@@ -158,6 +195,7 @@ function visual(scene: Scene, hasDeskPhoto: boolean, recordingHeight: number) {
   switch (scene.id) {
     case 'opening': return <Opening scene={scene} hasDeskPhoto={hasDeskPhoto} />
     case 'features': return <Features scene={scene} />
+    case 'case': return <SampleCase scene={scene} />
     case 'live': return <Live scene={scene} height={recordingHeight} />
     case 'stack': return <TechStack />
     case 'outro': return <Closing />
