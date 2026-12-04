@@ -5,7 +5,7 @@ import {
 } from 'remotion'
 
 type Beat = { id?: string; caption?: string; audio: string; speechFrames: number; leadFrames: number; frames: number }
-type Scene = { id: string; beats: Beat[] }
+type Scene = { id: 'opening' | 'features' | 'live' | 'stack' | 'outro'; beats: Beat[] }
 type Props = { story: Scene[]; hasDeskPhoto: boolean; recordingHeight: number }
 
 const paper = '#f6f1e8'
@@ -33,23 +33,84 @@ function Rule({ frame, top }: { frame: number; top: number }) {
 function Opening({ scene, hasDeskPhoto }: { scene: Scene; hasDeskPhoto: boolean }) {
   const frame = useCurrentFrame()
   const title = reveal(frame, 8)
-  const answer = reveal(frame, scene.beats[0].frames + 4)
+  const answer = reveal(frame, 38)
   return <AbsoluteFill>
     <div style={{ position: 'absolute', left: 108, top: 101 }}><Wordmark /></div>
     <Rule frame={frame} top={270} />
     <h1 style={{ position: 'absolute', left: 108, top: 328, margin: 0, fontSize: 104, lineHeight: 0.99,
       fontWeight: 640, letterSpacing: -5.5, opacity: title, transform: `translateY(${15 * (1 - title)}px)` }}>
-      Two interviews.<br />One evening.
+      Meet<br />Next Round.
     </h1>
     <div style={{ position: 'absolute', left: 112, top: 620, maxWidth: 670, fontSize: 35, lineHeight: 1.37,
       color: quiet, opacity: answer, transform: `translateY(${10 * (1 - answer)}px)` }}>
-      See what to practice before your next interview.
+      A private workspace for interview prep.
     </div>
     <div style={{ position: 'absolute', top: 72, right: 82, width: 853, height: 936, overflow: 'hidden', background: '#e7dac7' }}>
       {hasDeskPhoto
         ? <Img src={staticFile('desk.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 48%',
           transform: `scale(${1 + reveal(frame, 0, duration(scene)) * 0.022})` }} />
         : <div style={{ margin: '180px 120px', fontSize: 42, lineHeight: 1.8, color: quiet }}><span style={{ color: ink }}>Interview prep</span><br />Review feedback<br />Practice one skill<br />Save a work sample</div>}
+    </div>
+  </AbsoluteFill>
+}
+
+function SlideHeading({ frame, label, title }: { frame: number; label: string; title: string }) {
+  const progress = reveal(frame, 6)
+  return <>
+    <div style={{ position: 'absolute', left: 108, top: 101 }}><Wordmark /></div>
+    <div style={{ position: 'absolute', left: 108, top: 220, opacity: progress, transform: `translateY(${12 * (1 - progress)}px)` }}>
+      <div style={{ color: blue, fontWeight: 610, fontSize: 29, marginBottom: 17 }}>{label}</div>
+      <h1 style={{ margin: 0, fontSize: 80, lineHeight: 1.04, fontWeight: 640, letterSpacing: -4 }}>{title}</h1>
+    </div>
+  </>
+}
+
+const features = [
+  { name: 'Track interviews', copy: 'See which round is next.', icon: 'M4 6h16v15H4zM4 10h16M8 3v5m8-5v5m-8 6h3m2 0h3' },
+  { name: 'Practice from feedback', copy: 'Turn feedback into a short drill.', icon: 'M4 4h16v12H9l-5 4zM8 8h8m-8 4h5' },
+  { name: 'Save work samples', copy: 'See which job requirements they cover.', icon: 'M6 3h8l4 4v14H6zM14 3v5h4m-9 6 2 2 4-4' },
+]
+
+function Features({ scene }: { scene: Scene }) {
+  const frame = useCurrentFrame()
+  let offset = 0
+  return <AbsoluteFill>
+    <SlideHeading frame={frame} label="How it works" title="From feedback to a prep plan." />
+    <div style={{ position: 'absolute', left: 108, right: 108, top: 463, display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 32 }}>
+      {features.map((feature, index) => {
+        const progress = reveal(frame, offset + 9)
+        offset += scene.beats[index].frames
+        return <div key={feature.name} style={{ minHeight: 252, padding: 40, border: '1px solid #d6d0c4', background: '#fbf8f2',
+          opacity: progress, transform: `translateY(${14 * (1 - progress)}px)` }}>
+          <svg width="45" height="45" viewBox="0 0 24 24" fill="none" stroke={blue} strokeWidth="1.5"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={feature.icon} /></svg>
+          <div style={{ marginTop: 31, fontSize: 37, fontWeight: 620, letterSpacing: -0.9 }}>{feature.name}</div>
+          <div style={{ marginTop: 10, fontSize: 29, lineHeight: 1.28, color: quiet }}>{feature.copy}</div>
+        </div>
+      })}
+    </div>
+  </AbsoluteFill>
+}
+
+const stack = [
+  { name: 'Relate WASM + Cypher', role: 'Queries the relationships behind each drill' },
+  { name: 'React + TypeScript', role: 'Runs the workspace' },
+  { name: 'Origin Private File System (OPFS)', role: 'Stores the Relate database in the browser' },
+  { name: 'TanStack Router', role: 'Handles navigation' },
+  { name: 'React Flow + Dagre', role: 'Draws and arranges the graph' },
+  { name: 'Tailwind CSS v4 + UI SDK', role: 'Styles the interface and its controls' },
+]
+
+function TechStack() {
+  const frame = useCurrentFrame()
+  return <AbsoluteFill>
+    <SlideHeading frame={frame} label="Tech stack" title="The graph runs in your browser." />
+    <div style={{ position: 'absolute', left: 108, right: 108, top: 429, display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 110, rowGap: 47 }}>
+      {stack.map((item, index) => <div key={item.name} style={{ opacity: reveal(frame, 20 + Math.floor(index / 2) * 13),
+        paddingTop: 18, borderTop: `2px solid ${index === 0 ? blue : '#d6d0c4'}` }}>
+        <div style={{ fontSize: 38, fontWeight: 630, letterSpacing: -0.9 }}>{item.name}</div>
+        <div style={{ marginTop: 6, fontSize: 29, color: quiet }}>{item.role}</div>
+      </div>)}
     </div>
   </AbsoluteFill>
 }
@@ -93,6 +154,16 @@ function Closing() {
   </AbsoluteFill>
 }
 
+function visual(scene: Scene, hasDeskPhoto: boolean, recordingHeight: number) {
+  switch (scene.id) {
+    case 'opening': return <Opening scene={scene} hasDeskPhoto={hasDeskPhoto} />
+    case 'features': return <Features scene={scene} />
+    case 'live': return <Live scene={scene} height={recordingHeight} />
+    case 'stack': return <TechStack />
+    case 'outro': return <Closing />
+  }
+}
+
 function Walkthrough({ story, hasDeskPhoto, recordingHeight }: Props) {
   const [fontHandle] = useState(() => delayRender('Loading Google Sans'))
   useEffect(() => {
@@ -115,7 +186,7 @@ function Walkthrough({ story, hasDeskPhoto, recordingHeight }: Props) {
         </Sequence>
       })
       return <Sequence key={scene.id} from={sceneStart} durationInFrames={duration(scene)}>
-        {scene.id === 'opening' ? <Opening scene={scene} hasDeskPhoto={hasDeskPhoto} /> : scene.id === 'live' ? <Live scene={scene} height={recordingHeight} /> : <Closing />}
+        {visual(scene, hasDeskPhoto, recordingHeight)}
         {beats}
       </Sequence>
     })}

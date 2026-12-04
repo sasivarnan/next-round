@@ -2,8 +2,16 @@
   {
     "id": "opening",
     "beats": [
-      { "narration": "Two interviews coming up. Twenty-five minutes to prepare. Where do you start?" },
-      { "narration": "Next Round keeps your roles, interview feedback, and work samples together, then shows you what to practice next." }
+      { "narration": "Meet Next Round, a private interview prep workspace for people applying to more than one role." },
+      { "narration": "When interviews overlap and prep time is short, Next Round helps you choose one drill and shows you why it matters." }
+    ]
+  },
+  {
+    "id": "features",
+    "beats": [
+      { "narration": "Track your target roles and see which interview is coming up next." },
+      { "narration": "Turn feedback into a drill you can finish in the time you have." },
+      { "narration": "Save a work sample and see which job requirements it covers. Let's see how Alex uses it." }
     ]
   },
   {
@@ -18,6 +26,12 @@
       { "id": "proof", "caption": "One work sample, two jobs", "narration": "One work sample now covers a requirement for both roles. Form and Field's separate follow-up stays open." },
       { "id": "reschedule", "caption": "Move Form & Field’s interview to today", "narration": "Then Form and Field moves its interview up. Alex updates the date." },
       { "id": "replan", "caption": "The next drill changes", "narration": "Back on Today, that follow-up is now first. Alex knows exactly what to practice before the interview." }
+    ]
+  },
+  {
+    "id": "stack",
+    "beats": [
+      { "narration": "Next Round is built with React and TypeScript. Relate runs in the browser through WebAssembly and saves the workspace in the browser's private file system." }
     ]
   },
   {

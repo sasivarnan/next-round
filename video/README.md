@@ -1,6 +1,6 @@
 # Next Round product film
 
-The demo is one continuous recording of the sample workspace in Chromium. The recorder follows the real pointer, opens the graph, saves a work sample, and reschedules an interview. Remotion adds the opening, closing, and short notes below the app. [Narration and captions](story.json)
+The film introduces Next Round and its core features before showing one continuous recording of the sample workspace in Chromium. The recorder follows the real pointer, opens the graph, saves a work sample, and reschedules an interview. Remotion adds short notes below the app, a tech stack slide, and the closing invitation. [Narration and captions](story.json)
 
 Use Node.js 24 and Python 3.12 on Linux. Install Chromium, FFmpeg, Xvfb, xauth, Openbox, and xdotool. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin` to a directory outside the repository. [Kokoro model files](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)
 
