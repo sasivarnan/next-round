@@ -74,10 +74,15 @@ export function JobForm({ initial, onSave }: { initial?: Job; onSave: (job: Job)
     <div className="flex justify-end"><button className={primary}>{initial ? 'Save changes' : 'Save job'}</button></div>
   </form>
 }
-export function ProfileForm({ initial, onSave }: { initial: Profile; onSave: (profile: Profile) => Promise<void> }) {
+export function ProfileForm({ initial, onSave, onDirtyChange }: { initial: Profile; onSave: (profile: Profile) => Promise<void>; onDirtyChange: (dirty: boolean) => void }) {
   const [name, setName] = useState(initial.name)
   const [role, setRole] = useState(initial.role)
   const [skills, setSkills] = useState(initial.skills.join('\n'))
+  const dirty = name !== initial.name || role !== initial.role || skills !== initial.skills.join('\n')
+  useEffect(() => {
+    onDirtyChange(dirty)
+    return () => onDirtyChange(false)
+  }, [dirty, onDirtyChange])
   return <form className="grid gap-4" onSubmit={e => { e.preventDefault(); void onSave({ ...initial, name: name.trim(), role: role.trim(), skills: split(skills) }) }}>
     <Label title="Name"><input className={field} value={name} onChange={e => setName(e.target.value)} /></Label>
     <Label title="Target role"><input className={field} value={role} onChange={e => setRole(e.target.value)} /></Label>

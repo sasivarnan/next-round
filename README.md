@@ -1,6 +1,6 @@
 # Next Round
 
-Next Round helps people preparing for several interviews decide what to practice next. It connects job requirements, interview feedback, and work samples in a private workspace.
+Next Round is a private job search and interview prep workspace available as an installable progressive web app (PWA). It uses Relate to connect job requirements, interview feedback, and work samples so you know what to practice next.
 
 ## Run locally
 
@@ -12,6 +12,14 @@ npm run dev
 ```
 
 Open the localhost URL printed by Vite. Select **Try the demo** to load fictional data or **Start my workspace** to enter your own.
+
+## Install and work offline
+
+Open Next Round once while online in desktop Chrome or Edge. In **Settings**, select **Install Next Round** when it appears, or use the browser’s install option. When Settings shows **Available offline**, you can reopen the app offline, log practice, use the graph, and export your workspace.
+
+To try installation locally, run `npm run build` and then `npm exec vite preview`. Open the preview URL in your browser.
+
+The pulsing dot on the refresh icon in the header indicates an update. Open it and choose **Reload to update** when your edits are saved.
 
 ## Try the demo
 
@@ -76,6 +84,7 @@ The tests run the production Cypher in Relate WASM. CI runs the tests, build, an
 python -m pip install playwright==1.62.0
 python -m playwright install chromium
 python scripts/browser-smoke.py
+python scripts/pwa-smoke.py
 ```
 
 [Walkthrough production workflow](video/README.md)

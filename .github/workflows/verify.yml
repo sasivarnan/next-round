@@ -27,3 +27,4 @@ jobs:
       - run: python -m pip install playwright==1.62.0
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/browser-smoke.py
+      - run: python scripts/pwa-smoke.py

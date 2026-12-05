@@ -149,6 +149,11 @@ function TechStack() {
         <div style={{ marginTop: 6, fontSize: 29, color: quiet }}>{item.role}</div>
       </div>)}
     </div>
+    <div style={{ position: 'absolute', left: 108, top: 932, display: 'flex', alignItems: 'baseline', gap: 26, fontSize: 30,
+      opacity: reveal(frame, 18) }}>
+      <strong style={{ color: blue, fontWeight: 650 }}>Installable PWA</strong>
+      <span style={{ color: quiet }}>Desktop Chrome and Edge · Works offline after the first online visit</span>
+    </div>
   </AbsoluteFill>
 }
 

@@ -37,7 +37,7 @@
   {
     "id": "stack",
     "beats": [
-      { "narration": "Next Round is built with React and TypeScript. Relate runs in the browser through WebAssembly and saves the workspace in the browser's private file system." }
+      { "narration": "Install Next Round as a progressive web app. After the first online visit, your workspace and Relate work offline." }
     ]
   },
   {

@@ -7,6 +7,7 @@ import { Activity, ArrowDownToLine, BriefcaseBusiness, CalendarDays, Check, Circ
 import '@fontsource-variable/google-sans'
 import './index.css'
 import { useWorkspace } from './use-workspace'
+import { usePwa } from './use-pwa'
 import { createBackupFile, dayAt, fresh, isActiveJob, readBackupFile, removeRecord, safeUrl, shiftDay, skillKey, streak, uid, type Entry, type Evidence, type Job, type RemovableRecord, type Round, type Task, type Workspace } from './model'
 import { CheckinForm, EvidenceForm, JobForm, matchingSkill, ProfileForm, RoundForm, TaskForm } from './forms'
 import { card, Dialog, muted, primary, secondary, StatusPill, textAction } from './ui'
@@ -18,6 +19,7 @@ import { ThemeToggle } from './theme'
 import { choosePrep } from './prep'
 import { PrepCard } from './prep-card'
 import { PrepProgress } from './prep-progress'
+import { AppInstallCard, AppUpdateButton } from './pwa-controls'
 import { applyWalkthrough, resetWalkthrough } from './demo'
 import { ActivityScreen, dateText, JobsScreen, row, SampleControls } from './workspace-screens'
 
@@ -40,6 +42,7 @@ function replace<T extends {id: string}>(list: T[], item: T) {
 
 function App() {
   const { snapshot, busy, error, setError, notice, saveWorkspace } = useWorkspace()
+  const pwa = usePwa()
   const pathname = useRouterState({ select: state => state.location.pathname })
   const page = routes.find(item => item.path === pathname)?.id ?? 'today'
   const navigate = useNavigate()
@@ -49,6 +52,7 @@ function App() {
   const [budget, setBudget] = useState(25)
   const [graphFocus, setGraphFocus] = useState(profileKey)
   const [tourRequest, setTourRequest] = useState(0)
+  const [profileDraftDirty, setProfileDraftDirty] = useState(false)
   useWelcomeTour(Boolean(snapshot && !snapshot.value.needsSetup) && page === 'today' && !menu && !modal, tourRequest)
   const fileInput = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -121,7 +125,10 @@ function App() {
     }
     return <main className="grid min-h-dvh place-items-center bg-stone-50 p-4 text-stone-950 dark:bg-stone-950 dark:text-stone-100">
       <section className={card + ' grid w-full max-w-lg gap-6 p-6 sm:p-8'}>
-        <div className="flex items-center justify-between gap-3"><Brand /><ThemeToggle /></div>
+        <div className="flex items-center justify-between gap-3">
+          <Brand />
+          <div className="flex items-center gap-2"><AppUpdateButton pwa={pwa} editing={busy} /><ThemeToggle /></div>
+        </div>
         <div><h1 className="font-display text-3xl font-bold tracking-tight">Start your workspace</h1><p className={'mt-2 ' + muted}>Track your job search and prepare for your next interview.</p></div>
         {error && <p role="alert" className="text-sm text-red-900 dark:text-red-200">{error}</p>}
         <div className="flex flex-wrap gap-2">
@@ -171,7 +178,8 @@ function App() {
           </NavDialog>
           <div className="lg:hidden"><Brand compact /></div>{data.demo && <span className="hidden sm:inline"><StatusPill status="Sample workspace" /></span>}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <AppUpdateButton pwa={pwa} editing={busy || Boolean(modal) || profileDraftDirty} />
           <Button aria-label="Replay tour" title="Replay tour" className={textAction + ' size-11 justify-center !p-0'} onClick={() => { nav('today'); setTourRequest(value => value + 1) }}><CircleHelp size={17} /></Button>
           <ThemeToggle />
           <Button id="tour-log" aria-label="Log practice" title="Log practice" onClick={() => setModal({ type: 'checkin' })} className={primary + ' min-w-11 max-sm:px-0'}><Plus size={18} aria-hidden="true" /><span className="hidden sm:inline">Log practice</span></Button>
@@ -243,11 +251,12 @@ function App() {
         {page === 'settings' && <div className="grid max-w-5xl items-start gap-6 lg:grid-cols-2 xl:gap-8">
           <section className={card + ' p-5 sm:p-6'}>
             <h2 className="mb-4 font-display text-xl font-bold">Profile</h2>
-            <ProfileForm key={JSON.stringify(data.profile)} initial={data.profile}
+            <ProfileForm key={JSON.stringify(data.profile)} initial={data.profile} onDirtyChange={setProfileDraftDirty}
               onSave={profile => update(state => ({ ...state, profile }), 'Profile saved.', { keepDialogOpen: true })} />
           </section>
           <div className="grid gap-6">
             <section className={card + ' p-5 sm:p-6'}><h2 className="font-display text-xl font-bold">Backups</h2><p className={'my-3 ' + muted}>{lastBackupDue ? 'Weekly backup due.' : 'Last export ' + dateText(data.lastBackup) + '.'} Includes private notes.</p><div className="flex flex-wrap gap-2"><button disabled={busy} onClick={exportFile} className={secondary}><ArrowDownToLine size={16} /> Export backup</button><button onClick={() => fileInput.current?.click()} className={secondary}>Restore backup</button></div></section>
+            <AppInstallCard pwa={pwa} />
             <PeerTransfer data={data} onRestore={backup => setModal({ type: 'restore', backup })} />
             {data.demo && <section className={card + ' p-5 sm:p-6'}><h2 className="font-display text-lg font-bold">Sample workspace</h2><div className="mt-3 flex flex-wrap gap-2"><Link to="/demo-controls" className={secondary}>Manage sample</Link><button onClick={() => setModal({ type: 'reset' })} className={textAction}>Start fresh</button></div></section>}
           </div>
