@@ -6,8 +6,8 @@ import { Dialog as NavDialog, DialogBackdrop, DialogClose, DialogContent, Dialog
 import { Activity, ArrowDownToLine, BriefcaseBusiness, CalendarDays, Check, CircleHelp, Flame, GitBranch, House, Layers3, LockKeyhole, Menu, Plus, Settings2, X } from 'lucide-react'
 import '@fontsource-variable/google-sans'
 import './index.css'
-import { connect, type Snapshot } from './db'
-import { dayAt, fresh, isActiveJob, readBackup, removeRecord, safeUrl, shiftDay, skillKey, streak, uid, type Entry, type Evidence, type Job, type RemovableRecord, type Round, type Task, type Workspace } from './model'
+import { useWorkspace } from './use-workspace'
+import { createBackupFile, dayAt, fresh, isActiveJob, readBackupFile, removeRecord, safeUrl, shiftDay, skillKey, streak, uid, type Entry, type Evidence, type Job, type RemovableRecord, type Round, type Task, type Workspace } from './model'
 import { CheckinForm, EvidenceForm, JobForm, matchingSkill, ProfileForm, RoundForm, TaskForm } from './forms'
 import { card, Dialog, muted, primary, secondary, StatusPill, textAction } from './ui'
 import { PeerTransfer } from './peer'
@@ -39,35 +39,18 @@ function replace<T extends {id: string}>(list: T[], item: T) {
 }
 
 function App() {
-  const [snapshot, setSnapshot] = useState<Snapshot>()
+  const { snapshot, busy, error, setError, notice, saveWorkspace } = useWorkspace()
   const pathname = useRouterState({ select: state => state.location.pathname })
   const page = routes.find(item => item.path === pathname)?.id ?? 'today'
   const navigate = useNavigate()
   const [modal, setModal] = useState<Modal>()
   const [menu, setMenu] = useState(false)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-  const [busy, setBusy] = useState(false)
   const [showDone, setShowDone] = useState(false)
   const [budget, setBudget] = useState(25)
   const [graphFocus, setGraphFocus] = useState(profileKey)
   const [tourRequest, setTourRequest] = useState(0)
   useWelcomeTour(Boolean(snapshot && !snapshot.value.needsSetup) && page === 'today' && !menu && !modal, tourRequest)
-  const client = useRef<ReturnType<typeof connect> | undefined>(undefined)
-  const inFlight = useRef(false)
   const fileInput = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    const db = connect()
-    client.current = db
-    let active = true
-    db.request({ op: 'load' }).then(value => { if (active) setSnapshot(value) }, err => { if (active) setError(err.message) })
-    return () => { active = false; db.close() }
-  }, [])
-  useEffect(() => {
-    if (!notice) return
-    const id = setTimeout(() => setNotice(''), 4200)
-    return () => clearTimeout(id)
-  }, [notice])
   useEffect(() => {
     if (!menu) return
     const desktop = matchMedia('(min-width: 64rem)')
@@ -81,16 +64,10 @@ function App() {
     const target = routes.find(item => item.id === destination)!
     void navigate({ to: target.path })
   }
-  async function update(transform: (ws: Workspace) => Workspace, message: string, close = true, onSaved?: () => void) {
-    if (!snapshot || !client.current || inFlight.current) return
-    inFlight.current = true; setBusy(true); setError('')
-    try {
-      const saved = await client.current.request({ op: 'save', data: transform(snapshot.value), expectedRevision: snapshot.revision })
-      setSnapshot(saved); setNotice(message)
-      if (close) setModal(undefined)
-      onSaved?.()
-    } catch (err) { setError(err instanceof Error ? err.message : String(err)) }
-    finally { inFlight.current = false; setBusy(false) }
+  async function update(edit: (workspace: Workspace) => Workspace, message: string, options?: { keepDialogOpen?: boolean; onSaved?: () => void }) {
+    if (!await saveWorkspace(edit, message)) return
+    if (!options?.keepDialogOpen) setModal(undefined)
+    options?.onSaved?.()
   }
   if (!snapshot) return <div className="grid min-h-dvh place-items-center bg-stone-50 dark:bg-stone-950 p-6 text-stone-900 dark:text-stone-100"><div className={card + ' grid max-w-lg gap-4 p-7'}><Brand /><p className={muted}>{error || 'Opening your local workspace…'}</p>{error && <button className={primary} onClick={() => location.reload()}>Retry</button>}</div></div>
   const data = snapshot.value
@@ -111,12 +88,12 @@ function App() {
   const lastBackupDue = !data.lastBackup || data.lastBackup < shiftDay(today, -7)
   const closeModal = () => { if (!busy) { setModal(undefined); setError('') } }
   function exportFile() {
-    const file = new Blob([JSON.stringify({ ...data, lastBackup: today }, null, 2)], { type: 'application/json' })
+    const file = createBackupFile(data, today)
     const url = URL.createObjectURL(file)
     const anchor = document.createElement('a')
     anchor.href = url; anchor.download = 'next-round-' + today + '.json'; anchor.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
-    void update(state => ({ ...state, lastBackup: today }), 'Backup downloaded.', false)
+    void update(state => ({ ...state, lastBackup: today }), 'Backup download started.', { keepDialogOpen: true })
   }
   function openGraphRecord(record: GraphNode) {
     const id = record.key.slice(record.kind.length + 1)
@@ -135,12 +112,12 @@ function App() {
       ...state,
       tasks: replace(state.tasks, { ...task, done: !task.done }),
       entries: task.done ? state.entries.filter(e => e.id !== entryId) : replace(state.entries, { id: entryId, text: 'Completed: ' + task.title, day, skill: task.skill }),
-    }), task.done ? 'Task reopened.' : 'Task completed.', false)
+    }), task.done ? 'Task reopened.' : 'Task completed.', { keepDialogOpen: true })
   }
 
   if (data.needsSetup) {
     async function choose(demo: boolean) {
-      await update(() => fresh(demo), demo ? 'Demo workspace opened.' : 'Workspace ready.', true, () => nav(demo ? 'today' : 'settings'))
+      await update(() => fresh(demo), demo ? 'Demo workspace opened.' : 'Workspace ready.', { onSaved: () => nav(demo ? 'today' : 'settings') })
     }
     return <main className="grid min-h-dvh place-items-center bg-stone-50 p-4 text-stone-950 dark:bg-stone-950 dark:text-stone-100">
       <section className={card + ' grid w-full max-w-lg gap-6 p-6 sm:p-8'}>
@@ -258,13 +235,17 @@ function App() {
           onSkill={skill => { setGraphFocus('skill:' + skillKey(skill)); nav('skills') }}
           onAddRound={target => setModal({ type: 'round', target })} onRound={round => setModal({ type: 'round', round })} />}
         {page === 'demo' && <SampleControls workspace={data} busy={busy} recommendation={nextTask?.title}
-          onStep={step => void update(state => applyWalkthrough(state, step, today, location.origin), 'Sample updated.', false)}
-          onReset={() => void update(resetWalkthrough, 'Sample checks reset.', false)}
+          onStep={step => void update(state => applyWalkthrough(state, step, today, location.origin), 'Sample updated.', { keepDialogOpen: true })}
+          onReset={() => void update(resetWalkthrough, 'Sample checks reset.', { keepDialogOpen: true })}
           onReload={() => setModal({ type: 'reset-sample' })} />}
         {page === 'skills' && <Suspense fallback={<p className={muted}>Opening graph…</p>}><WorkspaceMap graph={snapshot.graph} workspace={data} selected={graphFocus} onSelect={setGraphFocus} onOpen={openGraphRecord} onEvidence={skill => setModal({ type: 'evidence', skill })} onDependencies={skill => setModal({ type: 'dependencies', skill })} onMerge={skill => setModal({ type: 'merge', skill })} /></Suspense>}
         {page === 'activity' && <ActivityScreen workspace={data} onEntry={entry => setModal({ type: 'checkin', entry })} onRound={round => setModal({ type: 'round', round })} />}
         {page === 'settings' && <div className="grid max-w-5xl items-start gap-6 lg:grid-cols-2 xl:gap-8">
-          <section className={card + ' p-5 sm:p-6'}><h2 className="mb-4 font-display text-xl font-bold">Profile</h2><ProfileForm initial={data.profile} onSave={profile => update(state => ({ ...state, profile }), 'Profile saved.', false)} /></section>
+          <section className={card + ' p-5 sm:p-6'}>
+            <h2 className="mb-4 font-display text-xl font-bold">Profile</h2>
+            <ProfileForm key={JSON.stringify(data.profile)} initial={data.profile}
+              onSave={profile => update(state => ({ ...state, profile }), 'Profile saved.', { keepDialogOpen: true })} />
+          </section>
           <div className="grid gap-6">
             <section className={card + ' p-5 sm:p-6'}><h2 className="font-display text-xl font-bold">Backups</h2><p className={'my-3 ' + muted}>{lastBackupDue ? 'Weekly backup due.' : 'Last export ' + dateText(data.lastBackup) + '.'} Includes private notes.</p><div className="flex flex-wrap gap-2"><button disabled={busy} onClick={exportFile} className={secondary}><ArrowDownToLine size={16} /> Export backup</button><button onClick={() => fileInput.current?.click()} className={secondary}>Restore backup</button></div></section>
             <PeerTransfer data={data} onRestore={backup => setModal({ type: 'restore', backup })} />
@@ -278,7 +259,7 @@ function App() {
       const file = input.files?.[0]
       input.value = ''
       if (!file) return
-      try { if (file.size > 2_000_000) throw new Error('This backup is too large.'); setModal({ type: 'restore', backup: readBackup(await file.text()) }) }
+      try { setModal({ type: 'restore', backup: await readBackupFile(file) }) }
       catch (err) { setError(err instanceof Error ? err.message : 'Could not open the backup.') }
     }} />
     {notice && <div role="status" className="fixed bottom-5 right-5 z-20 rounded-lg bg-stone-900 dark:bg-stone-800 px-4 py-3 text-sm font-bold text-white shadow-lg">{notice}</div>}
@@ -316,7 +297,7 @@ function App() {
         {modal.type === 'reset' && <><p className={muted}>This clears the current workspace, including any changes you made to the sample data.</p><div className="mt-4 flex justify-end"><button className={primary} onClick={() => void update(() => fresh(false), 'Fresh workspace created.')}>Clear and start fresh</button></div></>}
         {modal.type === 'reset-sample' && <><p className={muted}>Reloading replaces this sample workspace and its edits with the current fictional records.</p>
           <div className="mt-4 flex flex-wrap justify-end gap-2"><Button className={secondary} onClick={exportFile}>Export current</Button>
-            <Button className={primary} onClick={() => void update(() => fresh(true, today), 'Sample workspace reloaded.', true, () => { setBudget(25); nav('today') })}>Reload sample</Button>
+            <Button className={primary} onClick={() => void update(() => fresh(true, today), 'Sample workspace reloaded.', { onSaved: () => { setBudget(25); nav('today') } })}>Reload sample</Button>
           </div>
         </>}
       </fieldset>

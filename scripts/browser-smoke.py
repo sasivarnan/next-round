@@ -2,6 +2,7 @@
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 import os
 from pathlib import Path
 import threading
@@ -12,6 +13,37 @@ from playwright.sync_api import expect, sync_playwright
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def verify_backup_round_trip(browser, origin, fixture):
+    workspace = json.loads(fixture.read_text(encoding="utf-8"))
+    workspace["demo"] = False
+    workspace["entries"][0]["text"] = "界" * 700_000
+    old_backup = json.dumps(workspace, ensure_ascii=False, indent=2).encode("utf-8")
+    assert len(old_backup) > 2_000_000
+
+    def start_workspace():
+        page = browser.new_page(accept_downloads=True)
+        page.goto(origin)
+        page.get_by_role("button", name="Start my workspace").click()
+        expect(page.get_by_role("heading", name="Settings", exact=True)).to_be_visible()
+        return page
+
+    def restore(page, file):
+        page.locator("input[type=file]").set_input_files(file)
+        dialog = page.get_by_role("dialog", name="Restore workspace")
+        expect(dialog).to_be_visible()
+        dialog.get_by_role("button", name="Restore backup").click()
+        expect(dialog).to_have_count(0)
+        expect(page.get_by_role("textbox", name="Name", exact=True)).to_have_value(workspace["profile"]["name"])
+
+    source = start_workspace()
+    restore(source, {"name": "old-backup.json", "mimeType": "application/json", "buffer": old_backup})
+    with source.expect_download() as download:
+        source.get_by_role("button", name="Export backup").click()
+    backup_path = download.value.path()
+    assert json.loads(backup_path.read_text(encoding="utf-8"))["entries"] == workspace["entries"]
+    restore(start_workspace(), {"name": "new-backup.json", "mimeType": "application/json", "buffer": backup_path.read_bytes()})
 
 
 def run(dist, frames):
@@ -193,8 +225,9 @@ def run(dist, frames):
             phone.get_by_role("link", name="Activity", exact=True).click()
             expect(phone.get_by_role("tab", name="Practice")).to_be_visible()
             assert phone.evaluate("document.documentElement.scrollWidth === window.innerWidth")
+            verify_backup_round_trip(browser, origin, dist / "demo" / "before.json")
             browser.close()
-    print("PASS: sample walkthrough, feedback, practice and evidence, shared coverage, rescheduling, reload, reset, negative controls, activity, graph, fixtures, theme, and mobile navigation.")
+    print("PASS: sample walkthrough, feedback, practice and evidence, shared coverage, rescheduling, reload, reset, negative controls, activity, graph, fixtures, theme, mobile navigation, and backup round trip.")
 
 
 if __name__ == "__main__":

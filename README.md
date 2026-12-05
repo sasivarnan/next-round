@@ -70,10 +70,10 @@ npm test
 npm run build
 ```
 
-The tests run the production Cypher in Relate WASM. To run the walkthrough in Chromium and test real browser storage, use the smoke test after the build.
+The tests run the production Cypher in Relate WASM. CI runs the tests, build, and Chromium smoke test on pull requests and pushes to `main`. To check browser storage and the walkthrough locally, run the smoke test after the build.
 
 ```sh
-python -m pip install playwright
+python -m pip install playwright==1.62.0
 python -m playwright install chromium
 python scripts/browser-smoke.py
 ```
@@ -82,6 +82,6 @@ python scripts/browser-smoke.py
 
 ## Tools and privacy
 
-- The core app runs locally without an account or API key. Backups can be exported as JSON. Peer transfer sends a one-time copy over WebRTC on compatible networks.
+- The core app runs locally without an account or API key. Browser storage belongs to the site address and browser profile. Export a JSON backup before switching either or clearing site data. Peer transfer sends a one-time copy over WebRTC on compatible networks.
 - On supported Chrome devices, the optional Prompt API suggests skills and drills from pasted text for you to review. Supported browsers can also dictate practice notes on-device.
 - The app uses Relate WASM, Cypher, React, TypeScript, Tailwind CSS, UI SDK, TanStack Router, React Flow, Dagre, Driver.js, Ajv, and Playwright. Google Sans is bundled with the app under the SIL Open Font License. Codex assisted with implementation, review, and testing.

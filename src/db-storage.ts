@@ -6,19 +6,20 @@ import { decodePrepPaths, readPrepPaths, type PrepPath } from './prep'
 
 export type Snapshot = { value: Workspace; impact: Impact[]; dependencies: SkillDependency[]; graph: WorkspaceGraph; prepPaths: PrepPath[]; revision: string }
 export type WorkspaceRequest = { op: 'load' } | { op: 'save'; data: Workspace; expectedRevision: string }
+export type WorkspaceReply = { id: number } & ({ snapshot: Snapshot } | { error: string })
 
-const store = 'opfs://next-round'
-const delays = [100, 250, 600, 1100]
+const workspaceUri = 'opfs://next-round'
+const lockRetryDelaysMs = [100, 250, 600, 1100]
 type WorkspaceHandle = Pick<RelateDb, 'execute' | 'free'>
 
 async function openWorkspace(open: (uri: string) => Promise<WorkspaceHandle>) {
-  for (const delay of [...delays, undefined]) {
+  for (const retryDelay of [...lockRetryDelaysMs, undefined]) {
     try {
-      return await open(store)
+      return await open(workspaceUri)
     } catch (error) {
-      if (!(error instanceof Error) || !(error.name === 'RelateLocked' || error.message.includes('storage locked: ' + store))) throw error
-      if (delay === undefined) throw new Error('An older Next Round tab is holding the workspace open. Close or refresh your other Next Round tabs, then try again. Keep your site data.')
-      await new Promise(resolve => setTimeout(resolve, delay))
+      if (!(error instanceof Error) || !(error.name === 'RelateLocked' || error.message.includes('storage locked: ' + workspaceUri))) throw error
+      if (retryDelay === undefined) throw new Error('An older Next Round tab is holding the workspace open. Close or refresh your other Next Round tabs, then try again. Keep your site data.')
+      await new Promise(resolve => setTimeout(resolve, retryDelay))
     }
   }
   throw new Error('Could not open the workspace.')

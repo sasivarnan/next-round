@@ -91,9 +91,31 @@ const backupSchema = object({
 backupSchema.required = backupSchema.required.filter(key => !['dependencies', 'needsSetup'].includes(key))
 export const ajv = new Ajv()
 const isBackup = ajv.compile<Workspace>(backupSchema)
+const workspaceJsonCodeUnitLimit = 2_000_000
+const maxUtf8BytesPerCodeUnit = 3
+
 export function readBackup(raw: string) {
-  if (raw.length > 2_000_000) throw new Error('This backup is too large.')
+  if (raw.length > workspaceJsonCodeUnitLimit) throw new Error('This backup is too large.')
+  return validateBackup(JSON.parse(raw))
+}
+
+export function createBackupFile(workspace: Workspace, exportedOn: string) {
+  const datedBackup = JSON.stringify({ ...workspace, lastBackup: exportedOn })
+  const contents = datedBackup.length <= workspaceJsonCodeUnitLimit ? datedBackup : JSON.stringify(workspace)
+  return new Blob([contents], { type: 'application/json' })
+}
+
+export async function readBackupFile(file: Blob) {
+  if (file.size > workspaceJsonCodeUnitLimit * maxUtf8BytesPerCodeUnit) throw new Error('This backup is too large.')
+  const raw = await file.text()
   const data: unknown = JSON.parse(raw)
+  if (raw.length > workspaceJsonCodeUnitLimit && JSON.stringify(data).length > workspaceJsonCodeUnitLimit) {
+    throw new Error('This backup is too large.')
+  }
+  return validateBackup(data)
+}
+
+function validateBackup(data: unknown) {
   if (!isBackup(data)) throw new Error('This file is not a supported Next Round backup.')
   dayAt(new Date(), data.profile.zone)
   const jobs = new Set(data.jobs.map(job => job.id))

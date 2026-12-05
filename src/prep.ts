@@ -38,7 +38,6 @@ export function decodePrepPaths(rows: unknown[][]): PrepPath[] {
 }
 
 function comparePaths(a: PrepPath, b: PrepPath) {
-  // A path with an interview takes priority over a path with no scheduled round.
   return Number(!a.interview) - Number(!b.interview)
     || a.interview.localeCompare(b.interview)
     || Number(!a.feedbackRoundId) - Number(!b.feedbackRoundId)

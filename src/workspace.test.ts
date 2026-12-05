@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import init, { RelateDb } from '@relate/relate-wasm'
 import { dependentPaths, findGraphNodes, graphRows, neighborhood, profileKey, readDependencies, readImpact, readRows, writeGraph } from './graph'
-import { fresh, readBackup, removeRecord, streak } from './model'
+import { createBackupFile, fresh, readBackup, readBackupFile, removeRecord, streak } from './model'
 
 test('Relate graph shows shared requirements, records evidence, and restores the same impact', async () => {
   const file = await readFile(new URL('../node_modules/@relate/relate-wasm/relate_bg.wasm', import.meta.url))
@@ -56,6 +56,18 @@ test('restore accepts older backups and rejects circular prerequisites', () => {
     { skill: 'Advanced', prerequisite: 'foundations' },
   ]
   assert.throws(() => readBackup(JSON.stringify(data)), /prerequisites cannot form a cycle/)
+})
+
+test('exported backups with multibyte text can be restored', async () => {
+  const workspace = fresh(false)
+  const today = '2026-12-05'
+  workspace.entries.push({ id: 'entry', day: today, skill: 'Writing', text: '界'.repeat(700_000) })
+
+  const exportFile = createBackupFile(workspace, today)
+  assert.ok(exportFile.size > 2_000_000)
+  assert.deepEqual(await readBackupFile(exportFile), { ...workspace, lastBackup: today })
+  const olderExport = new Blob([JSON.stringify(workspace, null, 2)])
+  assert.deepEqual(await readBackupFile(olderExport), workspace)
 })
 
 test('the workspace graph connects jobs, interview follow-ups, practice, and evidence', () => {
