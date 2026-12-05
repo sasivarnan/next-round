@@ -13,6 +13,10 @@ npm run dev
 
 Open the localhost URL printed by Vite. Select **Try the demo** to load fictional data or **Start my workspace** to enter your own.
 
+## Deploy to GitHub Pages
+
+In the repository's **Settings → Pages**, set the source to **GitHub Actions**. Run **Deploy to GitHub Pages** from the **Actions** tab for the first deployment. The workflow also runs on pushes to `main`. It builds Next Round for the site's base path so its assets, sample files, and offline cache work on a project site.
+
 ## Install and work offline
 
 Open Next Round once while online in desktop Chrome or Edge. In **Settings**, select **Install Next Round** when it appears, or use the browser’s install option. When Settings shows **Available offline**, you can reopen the app offline, log practice, use the graph, and export your workspace.

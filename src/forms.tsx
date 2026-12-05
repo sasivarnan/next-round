@@ -138,7 +138,7 @@ export function TaskForm({ data, initial, onSave }: { data: Workspace; initial?:
   </form>
 }
 export function EvidenceForm({ data, suggested, initial, suggestedTask, onSave }: { data: Workspace; suggested: string; initial?: Evidence; suggestedTask?: string; onSave: (evidence: Evidence) => Promise<void> }) {
-  const sampleUrl = data.demo && !initial && suggestedTask === partitionSample.taskId ? new URL(partitionSample.path, location.origin).href : ''
+  const sampleUrl = data.demo && !initial && suggestedTask === partitionSample.taskId ? new URL(import.meta.env.BASE_URL + partitionSample.path, location.origin).href : ''
   const [title, setTitle] = useState(initial?.title ?? (sampleUrl ? partitionSample.title : ''))
   const [skill, setSkill] = useState(initial?.skill ?? suggested)
   const [url, setUrl] = useState(initial?.url ?? sampleUrl)

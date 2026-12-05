@@ -4,7 +4,7 @@ const walkthroughClosedJob = 'walkthrough-closed-job'
 export const partitionSample = {
   taskId: 'followup:round-screen',
   title: 'Partition by customer',
-  path: '/demo/window-functions.sql',
+  path: 'demo/window-functions.sql',
 }
 export const walkthroughSteps = ['note', 'prerequisite', 'closed', 'sample'] as const
 export type WalkthroughStep = typeof walkthroughSteps[number]
@@ -15,7 +15,7 @@ export const walkthroughLabels: Record<WalkthroughStep, string> = {
   sample: 'Confirm the Window functions sample',
 }
 
-export function applyWalkthrough(data: Workspace, step: WalkthroughStep, today: string, origin: string): Workspace {
+export function applyWalkthrough(data: Workspace, step: WalkthroughStep, today: string, baseUrl: string | URL): Workspace {
   if (!data.demo || walkthroughDone(data, step)) return data
   if (step === 'closed') {
     const closed = data.jobs.find(job => job.id === 'job-closed' && job.status === 'Closed') ??
@@ -33,7 +33,7 @@ export function applyWalkthrough(data: Workspace, step: WalkthroughStep, today: 
     ...data, evidence: [...data.evidence, {
       id: 'walkthrough-' + step, title: prerequisite ? 'Synthetic SQL fundamentals sample' : linked ? partitionSample.title : 'Window functions practice note',
       skill: prerequisite ? 'SQL fundamentals' : 'Window functions',
-      url: linked ? new URL(prerequisite ? '/demo/sql-fundamentals.sql' : partitionSample.path, origin).href : '',
+      url: linked ? new URL(prerequisite ? 'demo/sql-fundamentals.sql' : partitionSample.path, baseUrl).href : '',
       confirmed: linked, taskId: step === 'sample' ? drill?.id : undefined,
     }],
   }

@@ -243,7 +243,7 @@ function App() {
           onSkill={skill => { setGraphFocus('skill:' + skillKey(skill)); nav('skills') }}
           onAddRound={target => setModal({ type: 'round', target })} onRound={round => setModal({ type: 'round', round })} />}
         {page === 'demo' && <SampleControls workspace={data} busy={busy} recommendation={nextTask?.title}
-          onStep={step => void update(state => applyWalkthrough(state, step, today, location.origin), 'Sample updated.', { keepDialogOpen: true })}
+          onStep={step => void update(state => applyWalkthrough(state, step, today, new URL(import.meta.env.BASE_URL, location.origin)), 'Sample updated.', { keepDialogOpen: true })}
           onReset={() => void update(resetWalkthrough, 'Sample checks reset.', { keepDialogOpen: true })}
           onReload={() => setModal({ type: 'reset-sample' })} />}
         {page === 'skills' && <Suspense fallback={<p className={muted}>Opening graph…</p>}><WorkspaceMap graph={snapshot.graph} workspace={data} selected={graphFocus} onSelect={setGraphFocus} onOpen={openGraphRecord} onEvidence={skill => setModal({ type: 'evidence', skill })} onDependencies={skill => setModal({ type: 'dependencies', skill })} onMerge={skill => setModal({ type: 'merge', skill })} /></Suspense>}

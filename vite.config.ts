@@ -3,7 +3,12 @@ import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const basePath = process.env.NEXT_ROUND_BASE_PATH?.replace(/\/$/, '') ?? ''
+const base = basePath + '/'
+const escapedBase = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 export default defineConfig({
+  base,
   plugins: [react(), tailwind(), VitePWA({
     injectRegister: null,
     registerType: 'prompt',
@@ -26,7 +31,7 @@ export default defineConfig({
       clientsClaim: true,
       maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
       globPatterns: ['index.html', 'assets/*.{js,css,woff2,wasm}', 'demo/*.sql'],
-      navigateFallbackAllowlist: [/^\/(?:\?.*)?$/],
+      navigateFallbackAllowlist: [new RegExp(`^${escapedBase}(?:\\?.*)?$`)],
     },
   })],
 })
