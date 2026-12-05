@@ -72,11 +72,8 @@ def verify_offline_workspace(context, page, origin):
 def verify_update(server, update_dir, context, page, practice):
     draft = page.get_by_role("textbox", name="Name", exact=True)
     draft.fill("Alex's pending changes")
-    second_tab = context.new_page()
-    second_tab.emulate_media(reduced_motion="reduce")
-    second_tab.goto(page.url)
-    second_draft = second_tab.get_by_role("textbox", name="Name", exact=True)
-    second_draft.fill("Draft in another tab")
+    page.wait_for_function("navigator.onLine")
+    page.evaluate("async () => (await navigator.serviceWorker.ready).update()")
     server.release = update_dir
     page.evaluate("async () => (await navigator.serviceWorker.ready).update()")
 
@@ -85,6 +82,12 @@ def verify_update(server, update_dir, context, page, practice):
     expect(update).to_be_visible(timeout=30_000)
     expect(panel).to_have_count(0)
     expect(update.locator("span[aria-hidden=true]")).to_have_css("animation-name", "pulse")
+
+    second_tab = context.new_page()
+    second_tab.emulate_media(reduced_motion="reduce")
+    second_tab.goto(page.url)
+    second_draft = second_tab.get_by_role("textbox", name="Name", exact=True)
+    second_draft.fill("Draft in another tab")
     second_update = second_tab.get_by_role("button", name="Update available", exact=True)
     expect(second_update.locator("span[aria-hidden=true]")).to_have_css("animation-name", "none")
     expect(draft).to_have_value("Alex's pending changes")
@@ -113,7 +116,7 @@ def run(dist):
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f"http://127.0.0.1:{server.server_port}"
         context = playwright.chromium.launch_persistent_context(
-            str(Path(temp) / "profile"), executable_path=os.environ.get("CHROMIUM_PATH"),
+            str(Path(temp) / "profile"), channel="chromium", executable_path=os.environ.get("CHROMIUM_PATH"),
             accept_downloads=True, reduced_motion="no-preference", viewport={"width": 1280, "height": 900},
         )
         page = context.pages[0]
